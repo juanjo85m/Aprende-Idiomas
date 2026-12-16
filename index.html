@@ -1,0 +1,3221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#C62828" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Idiomas" />
+  <title>Aprende Aragonés, Gallego y Euskera — Curso interactivo</title>
+
+  <style>
+    /* =====================================================================
+       1. VARIABLES DE DISEÑO Y TEMAS POR IDIOMA (CSS)
+       ===================================================================== */
+    :root {
+      --primary: #C62828;
+      --primary-dark: #8E0000;
+      --primary-light: #FFEBEE;
+      --secondary: #F9A825;
+      --success: #2E7D32;
+      --success-bg: #E8F5E9;
+      --success-border: #81C784;
+      --error: #C62828;
+      --error-bg: #FFEBEE;
+      --error-border: #E57373;
+      --bg-app: #F8F7F4;
+      --bg-card: #FFFFFF;
+      --text-main: #1E242B;
+      --text-muted: #5F6B7A;
+      --border-soft: #E0E4EA;
+      --shadow-card: 0 4px 14px rgba(198, 40, 40, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    body[data-lang="gl"] {
+      --primary: #1565C0;
+      --primary-dark: #0D47A1;
+      --primary-light: #E3F2FD;
+      --shadow-card: 0 4px 14px rgba(21, 101, 192, 0.08);
+    }
+
+    /* Tema verde cuando está elegido el euskera */
+    body[data-lang="eu"] {
+      --primary: #1B5E20;                                /* Color principal */
+      --primary-dark: #0D3B12;                           /* Sombras y textos destacados */
+      --primary-light: #E8F5E9;                          /* Fondos suaves */
+      --shadow-card: 0 4px 14px rgba(27, 94, 32, 0.08);  /* Sombra de las tarjetas */
+    }
+    body[data-lang="eu"] .speech-bubble { border-color: #A5D6A7; }  /* Borde del bocadillo */
+    body[data-lang="eu"] .progress-fill { background: linear-gradient(90deg, var(--primary), #43A047); }  /* Barra de progreso */
+    body[data-lang="eu"] .btn-shoot { background: #C62828; border-bottom-color: #8E0000; }  /* Botón de lanzar */
+
+    /* Selector de idioma: ocupa toda la primera fila de la cabecera */
+    .top-bar { flex-wrap: wrap; }                  /* Permite dos filas */
+    .lang-switcher { display: flex; width: 100%; order: -1; }  /* Fila propia, arriba del todo */
+    .lang-btn { flex: 1; padding: 8px; font-size: 0.85rem; }   /* Tres botones iguales y fáciles de tocar */
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      background-color: var(--bg-app);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border-soft);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-and-lang {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      background: #EEF1F5;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-app);
+      border: 1.5px solid var(--border-soft);
+      padding: 4px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .sound-toggle-btn {
+      background: var(--bg-app);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .sound-toggle-btn.muted { opacity: 0.65; }
+
+    .stat-fire { color: #E65100; }
+    .stat-coin { color: var(--primary); }
+    .stat-heart { color: #D32F2F; }
+
+    .main-content {
+      flex: 1;
+      padding: 18px 16px 95px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view-section.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mascota pulsable */
+    .mascot-banner {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .mascot-clickable-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .mascot-clickable-wrap:hover { transform: scale(1.06); }
+    .mascot-clickable-wrap:active { transform: scale(0.96); }
+
+    .mascot-avatar {
+      width: 78px;
+      height: 78px;
+    }
+
+    .mascot-name-pill {
+      margin-top: 4px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .speech-bubble {
+      background: var(--primary-light);
+      border: 1.5px solid #FFCDD2;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    body[data-lang="gl"] .speech-bubble {
+      border-color: #90CAF9;
+    }
+
+    .speech-bubble strong { color: var(--primary-dark); }
+
+    .path-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .unit-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-bottom-width: 5px;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .unit-card:hover:not(.locked) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .unit-card:active:not(.locked) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .unit-card.completed {
+      border-color: var(--success-border);
+      background: linear-gradient(to right, #FFFFFF, #F4FBF4);
+    }
+
+    .unit-card.locked {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: #EEF1F5;
+    }
+
+    .unit-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      flex-shrink: 0;
+    }
+
+    .unit-card.completed .unit-icon {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .unit-card.locked .unit-icon {
+      background: #DCE2E8;
+      color: #7D8896;
+    }
+
+    .unit-info { flex: 1; }
+
+    .unit-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .unit-card.completed .unit-tag { color: var(--success); }
+    .unit-card.locked .unit-tag { color: var(--text-muted); }
+
+    .unit-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .unit-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .unit-action-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: white;
+      white-space: nowrap;
+    }
+
+    .unit-card.completed .unit-action-badge { background: var(--success); }
+    .unit-card.locked .unit-action-badge { background: #A5B0BD; }
+
+    /* Lección */
+    .lesson-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-close-lesson {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 14px;
+      background: #DCE2E8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #FF7043);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    body[data-lang="gl"] .progress-fill {
+      background: linear-gradient(90deg, var(--primary), #42A5F5);
+    }
+
+    .question-type-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .question-type-label.retry-badge { color: #D84315; }
+
+    .question-prompt {
+      font-size: 1.22rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 16px;
+    }
+
+    .target-highlight-box {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-bottom-width: 4px;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .sentence-dropzone {
+      min-height: 64px;
+      background: var(--bg-card);
+      border: 2px dashed #B8C2CC;
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .word-chip {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-bottom-width: 4px;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .word-chip.used {
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .lesson-footer {
+      margin-top: auto;
+      padding-top: 12px;
+    }
+
+    .feedback-panel {
+      display: none;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback-panel.visible { display: block; }
+
+    .feedback-panel.success {
+      background: var(--success-bg);
+      border: 2px solid var(--success-border);
+      color: #1B5E20;
+    }
+
+    .feedback-panel.error {
+      background: var(--error-bg);
+      border: 2px solid var(--error-border);
+      color: #B71C1C;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .feedback-explanation {
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .btn-primary-action {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-bottom: 4px solid var(--primary-dark);
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: white;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary-action:disabled {
+      background: #CBD3DC;
+      border-bottom-color: #A5B0BD;
+      cursor: not-allowed;
+    }
+
+    .btn-primary-action.btn-success {
+      background: var(--success);
+      border-bottom-color: #1B5E20;
+    }
+
+    .btn-primary-action.btn-error {
+      background: var(--error);
+      border-bottom-color: #8E0000;
+    }
+
+    /* Minijuego */
+    .minigame-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .minigame-title-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+    }
+
+    .minigame-canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 3px solid var(--primary);
+      box-shadow: var(--shadow-card);
+      background: #81D4FA;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+      touch-action: none;
+    }
+
+    .minigame-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 32, 48, 0.8);
+      backdrop-filter: blur(3px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      color: #FFFFFF;
+    }
+
+    .minigame-overlay h3 {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #FFD54F;
+      margin-bottom: 8px;
+    }
+
+    .minigame-overlay p {
+      font-size: 0.9rem;
+      line-height: 1.4;
+      margin-bottom: 16px;
+      max-width: 370px;
+    }
+
+    .minigame-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .game-ctrl-btn {
+      padding: 16px 12px;
+      border: none;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #FFFFFF;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .game-ctrl-btn:active { transform: translateY(3px); }
+
+    .btn-jump {
+      background: #0288D1;
+      border-bottom: 5px solid #01579B;
+    }
+
+    .btn-shoot {
+      background: #EF6C00;
+      border-bottom: 5px solid #B24C00;
+    }
+
+    .minigame-hint {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Glosario y resumen */
+    .search-box-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 16px 13px 42px;
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      background: var(--bg-card);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .glossary-item {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+    }
+
+    .glossary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .glossary-target {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+    }
+
+    .glossary-es {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .glossary-note {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      margin: auto 0;
+    }
+
+    .summary-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 12px 0 6px 0;
+    }
+
+    .summary-subtitle {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .summary-rewards {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .reward-box {
+      background: var(--bg-app);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      min-width: 115px;
+    }
+
+    .reward-value {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .reward-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 518px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 2px solid var(--border-soft);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 20;
+    }
+
+    .nav-tab {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 16px;
+      border-radius: 12px;
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-tab-icon { font-size: 1.35rem; }
+
+    .btn-reset-progress {
+      margin-top: 26px;
+      background: none;
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      align-self: center;
+    }
+  </style>
+</head>
+<body data-lang="an">
+
+<div class="app-shell">
+  <header class="top-bar">
+    <!-- Selector de idioma: cada botón llama a switchLanguage() -->
+    <div class="lang-switcher" role="group" aria-label="Elegir idioma">
+      <button id="btn-lang-an" class="lang-btn active" onclick="switchLanguage('an')">Aragonés</button>
+      <button id="btn-lang-gl" class="lang-btn" onclick="switchLanguage('gl')">Galego</button>
+      <button id="btn-lang-eu" class="lang-btn" onclick="switchLanguage('eu')">Euskara</button>
+    </div>
+
+    <div class="brand-and-lang">
+      <div class="brand-title">
+        <span id="brand-icon">🏔️</span>
+        <span id="brand-name">Charrando</span>
+      </div>
+
+    </div>
+
+    <div class="stats-group">
+      <button id="btn-sound-toggle" class="sound-toggle-btn" onclick="toggleSound()" title="Activar o silenciar sonido">🔊</button>
+      <div class="stat-pill stat-fire" title="Racha diaria">
+        <span>🔥</span>
+        <span id="stat-streak">1</span>
+      </div>
+      <div class="stat-pill stat-coin" id="coin-pill">
+        <span id="coin-icon">💧</span>
+        <span id="stat-coins">0</span>
+      </div>
+      <div class="stat-pill stat-heart" title="Vidas disponibles">
+        <span>❤️</span>
+        <span id="stat-hearts">5</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- VISTA 1: MAPA PRINCIPAL -->
+    <section id="view-home" class="view-section active">
+      <div class="mascot-banner">
+        <div class="mascot-clickable-wrap" onclick="openMinigame()" title="¡Pulsa para jugar!">
+          <div id="home-mascot-container" class="mascot-avatar"></div>
+          <span class="mascot-name-pill" id="mascot-pill-label">Pilarín 🎮</span>
+        </div>
+        <div class="speech-bubble" id="home-mascot-text"></div>
+      </div>
+
+      <div id="units-list" class="path-container"></div>
+
+      <button class="btn-reset-progress" onclick="resetCourseProgress()">
+        Reiniciar progreso de este idioma
+      </button>
+    </section>
+
+    <!-- VISTA 2: LECCIÓN ACTIVA -->
+    <section id="view-lesson" class="view-section">
+      <div class="lesson-header">
+        <button class="btn-close-lesson" onclick="exitLesson()" title="Salir">✕</button>
+        <div class="progress-track">
+          <div id="lesson-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+        <div id="lesson-mascot-container" style="width:62px; height:62px; flex-shrink:0;"></div>
+        <div>
+          <div id="question-type-label" class="question-type-label">Selección múltiple</div>
+          <div id="question-prompt" class="question-prompt">Enunciado de la pregunta</div>
+        </div>
+      </div>
+
+      <div id="target-phrase-box" class="target-highlight-box" style="display:none;">
+        <span id="phrase-box-icon">🏔️</span>
+        <span id="target-phrase-text"></span>
+      </div>
+
+      <div id="exercise-interactive-area"></div>
+
+      <div class="lesson-footer">
+        <div id="feedback-panel" class="feedback-panel">
+          <div id="feedback-title" class="feedback-title"></div>
+          <div id="feedback-explanation" class="feedback-explanation"></div>
+        </div>
+        <button id="btn-lesson-action" class="btn-primary-action" disabled onclick="handleLessonAction()">
+          Comprobar respuesta
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA 3: RESUMEN DE UNIDAD -->
+    <section id="view-summary" class="view-section">
+      <div class="summary-card">
+        <div id="summary-mascot-container" style="width:105px; height:105px; margin:0 auto;"></div>
+        <h2 id="summary-title" class="summary-title">¡Unidad completada!</h2>
+        <p id="summary-subtitle" class="summary-subtitle">Has dado un gran paso en tu aprendizaje.</p>
+
+        <div class="summary-rewards">
+          <div class="reward-box">
+            <div class="reward-value" id="reward-coins">+25</div>
+            <div class="reward-label" id="reward-coin-label">Ibones</div>
+          </div>
+          <div class="reward-box">
+            <div class="reward-value" id="reward-accuracy">100%</div>
+            <div class="reward-label">Precisión</div>
+          </div>
+        </div>
+
+        <button class="btn-primary-action" onclick="showView('view-home')">
+          Continuar en el mapa
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA 4: GLOSARIO -->
+    <section id="view-glossary" class="view-section">
+      <h2 id="glossary-title" style="font-size:1.3rem; font-weight:800; margin-bottom:4px;">Glosario</h2>
+      <p id="glossary-subtitle" style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
+        Busca cualquier palabra para repasar su significado y uso.
+      </p>
+
+      <div class="search-box-wrapper">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="glossary-search"
+          class="search-input"
+          placeholder="Escribe una palabra para buscar..."
+          oninput="filterGlossary()"
+        />
+      </div>
+
+      <div id="glossary-list" class="glossary-list"></div>
+    </section>
+
+    <!-- VISTA 5: MINIJUEGO RUN & GUN POR IDIOMA -->
+    <section id="view-minigame" class="view-section">
+      <div class="minigame-header">
+        <div class="minigame-title-box">
+          <span id="mg-header-icon">🏔️</span>
+          <span id="mg-header-title">Minijuego</span>
+        </div>
+        <button class="btn-close-lesson" onclick="closeMinigame()" title="Volver al curso">✕</button>
+      </div>
+
+      <div class="minigame-canvas-wrap">
+        <canvas id="game-canvas" width="480" height="290"></canvas>
+
+        <div id="minigame-overlay" class="minigame-overlay">
+          <h3 id="mg-overlay-title"></h3>
+          <p id="mg-overlay-desc"></p>
+          <button id="mg-start-btn" class="btn-primary-action" style="max-width:240px;" onclick="startMinigame()">
+            ¡Empezar carrera!
+          </button>
+        </div>
+      </div>
+
+      <div class="minigame-controls">
+        <button class="game-ctrl-btn btn-jump" onpointerdown="playerJump()">
+          <span>⬆️</span>
+          <span>Saltar</span>
+        </button>
+        <button class="game-ctrl-btn btn-shoot" onpointerdown="playerShoot()">
+          <span id="mg-shoot-icon">🍞</span>
+          <span id="mg-shoot-label">Lanzar</span>
+        </button>
+      </div>
+
+      <div class="minigame-hint">
+        Teclado: <strong>Espacio / ↑</strong> para saltar · <strong>Z / Enter</strong> para lanzar
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottom-nav" class="bottom-nav">
+    <button id="nav-home" class="nav-tab active" onclick="showView('view-home')">
+      <span class="nav-tab-icon" id="nav-course-icon">🏔️</span>
+      <span>Curso</span>
+    </button>
+    <button id="nav-glossary" class="nav-tab" onclick="showView('view-glossary')">
+      <span class="nav-tab-icon">📖</span>
+      <span>Glosario</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  /* =======================================================================
+     1. SONIDOS CON WEB AUDIO API
+     ======================================================================= */
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function getAudioContext() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) audioCtx = new AudioContextClass();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, delay = 0, type = "sine", volume = 0.14) {
+    if (!soundEnabled) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const startTime = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.02);
+  }
+
+  function playSoundEffect(effectName) {
+    if (!soundEnabled) return;
+    if (effectName === "correct") {
+      playTone(523.25, 0.14, 0.00, "triangle", 0.16);
+      playTone(659.25, 0.16, 0.08, "triangle", 0.16);
+      playTone(783.99, 0.24, 0.16, "triangle", 0.18);
+    } else if (effectName === "wrong") {
+      playTone(196.00, 0.18, 0.00, "sawtooth", 0.09);
+      playTone(146.83, 0.26, 0.14, "sawtooth", 0.09);
+    } else if (effectName === "tap") {
+      playTone(440.00, 0.05, 0.00, "sine", 0.07);
+    } else if (effectName === "jump") {
+      playTone(320.00, 0.08, 0.00, "sine", 0.10);
+      playTone(540.00, 0.11, 0.05, "sine", 0.10);
+    } else if (effectName === "shoot") {
+      playTone(660.00, 0.06, 0.00, "square", 0.06);
+      playTone(480.00, 0.07, 0.04, "square", 0.05);
+    } else if (effectName === "hit") {
+      playTone(260.00, 0.09, 0.00, "triangle", 0.14);
+      playTone(520.00, 0.12, 0.05, "triangle", 0.14);
+    } else if (effectName === "complete") {
+      playTone(523.25, 0.13, 0.00, "triangle", 0.16);
+      playTone(659.25, 0.13, 0.11, "triangle", 0.16);
+      playTone(783.99, 0.15, 0.22, "triangle", 0.16);
+      playTone(1046.50, 0.34, 0.34, "triangle", 0.20);
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem("multi_lang_sound", JSON.stringify(soundEnabled));
+    updateSoundButtonUI();
+    if (soundEnabled) {
+      getAudioContext();
+      playSoundEffect("tap");
+    }
+  }
+
+  function updateSoundButtonUI() {
+    const btn = document.getElementById("btn-sound-toggle");
+    if (!btn) return;
+    btn.textContent = soundEnabled ? "🔊" : "🔇";
+    btn.classList.toggle("muted", !soundEnabled);
+  }
+
+  /* =======================================================================
+     2. MASCOTAS SVG: PILARÍN (ARAGONÉS) Y SANTI (GALLEGO)
+     ======================================================================= */
+  function getMascotSVG(lang, mood = "happy") {
+    let mouthSVG = '<path d="M 43 56 Q 50 63 57 56" stroke="#5D4037" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    let eyesSVG = `
+      <circle cx="42" cy="46" r="2.8" fill="#1E242B"/>
+      <circle cx="58" cy="46" r="2.8" fill="#1E242B"/>
+    `;
+    let armExtra = "";
+
+    if (mood === "celebrate") {
+      mouthSVG = '<path d="M 42 55 Q 50 66 58 55 Z" fill="#C62828"/>';
+      eyesSVG = `
+        <path d="M 38 46 Q 42 41 46 46" stroke="#1E242B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M 54 46 Q 58 41 62 46" stroke="#1E242B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      `;
+      armExtra = '<path d="M 22 72 Q 12 52 24 40" stroke="#F8D2B0" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    } else if (mood === "sad") {
+      mouthSVG = '<path d="M 43 60 Q 50 53 57 60" stroke="#5D4037" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+      eyesSVG = `
+        <circle cx="42" cy="47" r="2.5" fill="#1E242B"/>
+        <circle cx="58" cy="47" r="2.5" fill="#1E242B"/>
+        <path d="M 38 41 L 45 43" stroke="#5D4037" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 62 41 L 55 43" stroke="#5D4037" stroke-width="2" stroke-linecap="round"/>
+      `;
+    }
+
+    // Mascota de euskera: Mikel, con su txapela
+    if (lang === "eu") {
+      return `
+      <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="47" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="2.5"/>
+        <!-- Jersey verde esmeralda y detalle rojo -->
+        <path d="M 23 94 L 33 67 L 67 67 L 77 94 Z" fill="#1B5E20"/>
+        <rect x="33" y="67" width="34" height="6" fill="#C62828"/>
+        ${armExtra}
+        <!-- Cabeza -->
+        <circle cx="50" cy="49" r="17" fill="#F8D2B0"/>
+        <!-- Txapela (boina vasca negra) -->
+        <ellipse cx="50" cy="33" rx="24" ry="8" fill="#212121"/>
+        <path d="M 50 25 L 50 22" stroke="#212121" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Mejillas y expresión -->
+        <circle cx="38" cy="53" r="3" fill="#FF8A80" opacity="0.5"/>
+        <circle cx="62" cy="53" r="3" fill="#FF8A80" opacity="0.5"/>
+        ${eyesSVG}
+        ${mouthSVG}
+      </svg>
+      `;
+    }
+
+    if (lang === "gl") {
+      return `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="47" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2.5"/>
+          <path d="M 23 94 L 33 67 L 67 67 L 77 94 Z" fill="#1565C0"/>
+          <path d="M 50 72 L 43 81 L 50 85 L 57 81 Z" fill="#FFD54F" stroke="#F57C00" stroke-width="1"/>
+          ${armExtra}
+          <circle cx="50" cy="48" r="17" fill="#F8D2B0"/>
+          <ellipse cx="50" cy="34" rx="23" ry="6" fill="#5D4037"/>
+          <path d="M 35 34 Q 37 22 50 22 Q 63 22 65 34 Z" fill="#6D4C41"/>
+          <circle cx="50" cy="27" r="3.5" fill="#FFD54F"/>
+          <circle cx="38" cy="52" r="3" fill="#FF8A80" opacity="0.5"/>
+          <circle cx="62" cy="52" r="3" fill="#FF8A80" opacity="0.5"/>
+          ${eyesSVG}
+          ${mouthSVG}
+        </svg>
+      `;
+    }
+
+    // Pilarín (Aragonés)
+    return `
+      <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="47" fill="#FFF3E0" stroke="#FFCC80" stroke-width="2.5"/>
+        <path d="M 24 94 L 33 68 L 67 68 L 76 94 Z" fill="#C62828"/>
+        <rect x="33" y="68" width="34" height="7" fill="#F9A825"/>
+        ${armExtra}
+        <circle cx="50" cy="49" r="17" fill="#F8D2B0"/>
+        <path d="M 33 45 Q 34 27 50 27 Q 66 27 67 45 Q 61 36 50 36 Q 39 36 33 45 Z" fill="#4E342E"/>
+        <circle cx="31" cy="36" r="6.5" fill="#4E342E"/>
+        <circle cx="69" cy="36" r="6.5" fill="#4E342E"/>
+        <circle cx="31" cy="36" r="2.5" fill="#C62828"/>
+        <circle cx="69" cy="36" r="2.5" fill="#C62828"/>
+        <circle cx="38" cy="53" r="3.2" fill="#FF8A80" opacity="0.55"/>
+        <circle cx="62" cy="53" r="3.2" fill="#FF8A80" opacity="0.55"/>
+        ${eyesSVG}
+        ${mouthSVG}
+      </svg>
+    `;
+  }
+
+  /* =======================================================================
+     3. DATOS DE AMBOS IDIOMAS (ARAGONÉS Y GALLEGO)
+     ======================================================================= */
+  const LANGUAGES_CONFIG = {
+    an: {
+      code: "an",
+      label: "Aragonés",
+      brandName: "Charrando",
+      brandIcon: "🏔️",
+      coinName: "Ibones",
+      coinIcon: "💧",
+      mascotName: "Pilarín",
+      introText: "¡Hola! Soy <strong>Pilarín</strong>. Como ya sabes castellano, tienes mucho ganado. <em>(¡Púlsame si quieres jugar a mi minijuego!)</em>",
+      progressText: (done, total) => `¡Muy bien! Llevas <strong>${done} de ${total} unidades</strong> completadas. <em>(Pulsa en Pilarín para ir al Pilar)</em>`,
+      completeAllText: "¡Enhorabuena! Has completado todas las unidades de aragonés. <em>(Pulsa en Pilarín cuando quieras jugar)</em>",
+      glossaryTitle: "Glosario Aragonés — Castellano",
+      glossarySubtitle: "Busca palabras frecuentes en aragonés y castellano.",
+      glossaryPlaceholder: "Escribe una palabra (ej: fillo, nuei, puyar...)",
+      mgTitle: "Pilarín: Camiño enta o Pilar",
+      mgOverlayTitle: "¡Ayuda a Pilarín a llegar al Pilar!",
+      mgOverlayDesc: "Salta los tramos de <strong>agua</strong>, derrota a los <strong>siluros</strong> que saltan lanzando <strong>bolos</strong> y frena el <strong>cierzo</strong> hasta llegar a la Basílica.",
+      mgShootIcon: "🍞",
+      mgShootLabel: "Lanzar Bolo",
+      mgEnemyName: "siluro",
+      mgWindName: "cierzo",
+      mgGoalLabel: "Meta Pilar",
+      mgVictoryText: "¡Pilarín ha llegado a la Basílica del Pilar! Ganas +30 ibones 💧.",
+      units: [
+        {
+          id: 1,
+          icon: "🏔️",
+          title: "Sonidos y palabras hermanas",
+          desc: "Conservación de la 'F-' inicial, grupos como 'cl-' o 'pl-' y parentesco con el castellano.",
+          questions: [
+            {
+              type: "choice",
+              prompt: "El aragonés conserva la 'F-' inicial donde el castellano puso una 'H'. ¿Cómo se dice «harina»?",
+              options: ["Farina", "Arina", "Harina", "Xarina"],
+              answer: "Farina",
+              explanation: "¡Exacto! Igual que «fillo» (hijo) o «fer» (hacer), se mantiene la 'F-' inicial."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa esta palabra en aragonés?",
+              phrase: "Nuei",
+              options: ["Noche", "Nube", "Nieve", "Nuez"],
+              answer: "Noche",
+              explanation: "¡Muy bien! «Nuei» significa noche y «leit» significa leche."
+            },
+            {
+              type: "choice",
+              prompt: "¿Cómo se dice «llave» en aragonés?",
+              options: ["Clau", "Llave", "Clave", "Clauz"],
+              answer: "Clau",
+              explanation: "¡Correcto! El grupo latino CL- se conserva en aragonés: «clau» (llave), «clamar» (llamar)."
+            },
+            {
+              type: "build",
+              prompt: "Traduce al aragonés: «Tengo mucha hambre»",
+              words: ["Tiengo", "mucha", "fambre", "hambre", "tengo"],
+              answer: ["Tiengo", "mucha", "fambre"],
+              explanation: "«Tiengo» significa tengo, «mucha» significa mucha y «fambre» significa hambre."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «Puyar» en este ejemplo?",
+              phrase: "Puyamos enta o mont",
+              options: ["Subir", "Bajar", "Correr", "Mirar"],
+              answer: "Subir",
+              explanation: "¡Genial! «Puyar» es subir y «baixar» es bajar."
+            }
+          ]
+        },
+        {
+          id: 2,
+          icon: "👋",
+          title: "Saludar y presentarse",
+          desc: "Aprende saludos, presentaciones y despedidas cotidianas.",
+          questions: [
+            {
+              type: "choice",
+              prompt: "¿Qué significa este saludo?",
+              phrase: "¿Cómo estás? / ¿Qué tal vas?",
+              options: ["¿Cómo estás?", "¿Quién eres?", "¿Adónde vas?", "¿Cómo te llamas?"],
+              answer: "¿Cómo estás?",
+              explanation: "«¿Cómo estás?» o «¿Qué tal vas?» son saludos habituales en aragonés."
+            },
+            {
+              type: "choice",
+              prompt: "¿Cómo dices «Me llamo Pilarín»?",
+              options: ["Me clamo Pilarín", "Me llamo Pilarín", "Dígame Pilarín", "Soy Pilarín"],
+              answer: "Me clamo Pilarín",
+              explanation: "«Clamar» significa llamar: «Me clamo Pilarín»."
+            },
+            {
+              type: "build",
+              prompt: "Ordena la frase: «Muy bien, gracias»",
+              words: ["Pro", "bien,", "gracias", "muy", "ben"],
+              answer: ["Pro", "bien,", "gracias"],
+              explanation: "«Pro» significa bastante/muy y «gracias» significa gracias."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa esta despedida?",
+              phrase: "Asta luego, Pilarín",
+              options: ["Hasta luego", "Buenos días", "Buen provecho", "Perdón"],
+              answer: "Hasta luego",
+              explanation: "«Asta luego» equivale a «hasta luego»."
+            },
+            {
+              type: "build",
+              prompt: "Forma la frase: «Buenos días, soy de Aragón»",
+              words: ["Buenos", "días,", "soi", "d'Aragón", "eres"],
+              answer: ["Buenos", "días,", "soi", "d'Aragón"],
+              explanation: "«Soi» significa soy y «d'Aragón» une «de + Aragón»."
+            }
+          ]
+        },
+        {
+          id: 3,
+          icon: "🧩",
+          title: "Artículos y preposiciones",
+          desc: "Conoce el, la, los, las y expresiones de lugar y movimiento.",
+          questions: [
+            {
+              type: "choice",
+              prompt: "¿Cuáles son los artículos determinados generales en aragonés?",
+              options: ["o / el, a / la, os / los, as / las", "lo, la, los, las", "u, a, us, as", "el, la, lo, les"],
+              answer: "o / el, a / la, os / los, as / las",
+              explanation: "En aragonés conviven formas como «o / el», «a / la», «os / los», «as / las»."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «enta» en «enta o Pilar»?",
+              phrase: "Imos enta o Pilar",
+              options: ["Hacia", "Desde", "Debajo", "Sin"],
+              answer: "Hacia",
+              explanation: "«Enta» indica dirección o movimiento hacia un lugar."
+            },
+            {
+              type: "choice",
+              prompt: "¿Cómo se dice «nosotros» en aragonés?",
+              options: ["Natros", "Nosaltres", "Nós", "Nusatros"],
+              answer: "Natros",
+              explanation: "Los pronombres personales de plural son «natros» (nosotros) y «vatros» (vosotros)."
+            },
+            {
+              type: "build",
+              prompt: "Construye: «La plaza ye gran»",
+              words: ["A", "plaza", "ye", "gran", "es"],
+              answer: ["A", "plaza", "ye", "gran"],
+              explanation: "«Ye» es una forma habitual de «es» en aragonés."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «güei»?",
+              phrase: "Güei fa sol",
+              options: ["Hoy", "Ayer", "Mañana", "Ahora"],
+              answer: "Hoy",
+              explanation: "«Güei» significa hoy."
+            }
+          ]
+        },
+        {
+          id: 4,
+          icon: "💧",
+          title: "Agua, río y montaña",
+          desc: "Vocabulario esencial del Pirineo, los ibones y los ríos.",
+          questions: [
+            {
+              type: "choice",
+              prompt: "¿Qué es un «ibón»?",
+              phrase: "Un ibón d'o Pireneu",
+              options: ["Un lago de alta montaña", "Un puente de piedra", "Una cueva", "Un molino"],
+              answer: "Un lago de alta montaña",
+              explanation: "Un «ibón» es un lago de origen glaciar en la alta montaña pirenaica."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «augua»?",
+              phrase: "L'augua d'o río",
+              options: ["Agua", "Piedra", "Nieve", "Bosque"],
+              answer: "Agua",
+              explanation: "«Augua» significa agua."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «camiño»?",
+              options: ["Camino", "Campo", "Cabaña", "Campana"],
+              answer: "Camino",
+              explanation: "«Camiño» significa camino."
+            },
+            {
+              type: "build",
+              prompt: "Traduce: «O río baixa con fuerza»",
+              words: ["O", "río", "baixa", "con", "fuerza", "baja"],
+              answer: ["O", "río", "baixa", "con", "fuerza"],
+              explanation: "«Baixa» significa baja."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «manyana»?",
+              phrase: "Nos veyemos manyana",
+              options: ["Mañana", "Ayer", "Hoy", "Tarde"],
+              answer: "Mañana",
+              explanation: "«Manyana» significa mañana."
+            }
+          ]
+        },
+        {
+          id: 5,
+          icon: "🍞",
+          title: "En la mesa y en casa",
+          desc: "Comida, familia y expresiones de uso diario.",
+          questions: [
+            {
+              type: "choice",
+              prompt: "¿Qué significa «pan» y «vino»?",
+              options: ["Pan y vino", "Pan y agua", "Queso y miel", "Torta y café"],
+              answer: "Pan y vino",
+              explanation: "«Pan» y «vino» son palabras muy cercanas al castellano."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significan «o pai y a mai»?",
+              options: ["El padre y la madre", "El abuelo y la abuela", "El hermano y la hermana", "El tío y la tía"],
+              answer: "El padre y la madre",
+              explanation: "«Pai» es padre y «mai» es madre."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «charrar»?",
+              phrase: "Nos gosa charrar",
+              options: ["Hablar / charlar", "Cantar", "Dormir", "Escribir"],
+              answer: "Hablar / charlar",
+              explanation: "«Charrar» significa hablar o charlar."
+            },
+            {
+              type: "build",
+              prompt: "Forma: «Quiero muito esta tierra»",
+              words: ["Quiero", "muíto", "esta", "tierra", "mucho"],
+              answer: ["Quiero", "muíto", "esta", "tierra"],
+              explanation: "«Muíto» significa mucho y «tierra» significa tierra."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «¡Buen viache!»?",
+              options: ["¡Buen viaje!", "¡Qué frío!", "¡Hasta luego!", "¡Muchas gracias!"],
+              answer: "¡Buen viaje!",
+              explanation: "«Viache» significa viaje."
+            }
+          ]
+        }
+      ],
+      glossary: [
+        { target: "Asta luego", es: "Hasta luego", note: "Despedida habitual." },
+        { target: "Augua", es: "Agua", note: "Sustantivo femenino." },
+        { target: "Baixar", es: "Bajar", note: "Verbo de movimiento descendente." },
+        { target: "Camiño", es: "Camino", note: "Vía o senda." },
+        { target: "Charrar", es: "Hablar / charlar", note: "De ahí viene «Charrando»." },
+        { target: "Clau", es: "Llave", note: "Conserva el grupo inicial 'cl-'." },
+        { target: "Enta", es: "Hacia", note: "Indica dirección hacia un destino." },
+        { target: "Fambre", es: "Hambre", note: "Conserva la 'f-' inicial." },
+        { target: "Farina", es: "Harina", note: "Conserva la 'f-' inicial." },
+        { target: "Fillo / Filla", es: "Hijo / Hija", note: "Conserva la 'f-' inicial." },
+        { target: "Güei", es: "Hoy", note: "Adverbio de tiempo." },
+        { target: "Ibón", es: "Lago de alta montaña", note: "Lago glaciar pirenaico." },
+        { target: "Manyana", es: "Mañana", note: "Día siguiente a hoy." },
+        { target: "Muíto", es: "Mucho", note: "Expresa abundancia." },
+        { target: "Natros / Vatros", es: "Nosotros / Vosotros", note: "Pronombres personales de plural." },
+        { target: "Nuei", es: "Noche", note: "Parte del día tras el atardecer." },
+        { target: "Pai / Mai", es: "Padre / Madre", note: "Vocabulario familiar." },
+        { target: "Puyar", es: "Subir", note: "Verbo de ascenso." },
+        { target: "Ye", es: "Es", note: "Forma del verbo ser." }
+      ]
+    },
+
+    gl: {
+      code: "gl",
+      label: "Galego",
+      brandName: "Falando",
+      brandIcon: "🐚",
+      coinName: "Conchas",
+      coinIcon: "🐚",
+      mascotName: "Santi",
+      introText: "¡Hola! Soy <strong>Santi</strong> de Santiago de Compostela. Como ya sabes castellano, tienes medio camino hecho. <em>(¡Púlsame si quieres jugar a mi minijuego!)</em>",
+      progressText: (done, total) => `¡Muy bien! Llevas <strong>${done} de ${total} unidades</strong> completadas. <em>(Pulsa en Santi para ir a Compostela)</em>`,
+      completeAllText: "¡Enhorabuena! Has completado todas las unidades de gallego. <em>(Pulsa en Santi cuando quieras jugar)</em>",
+      glossaryTitle: "Glosario Gallego — Castellano",
+      glossarySubtitle: "Busca palabras frecuentes en gallego y castellano.",
+      glossaryPlaceholder: "Escribe una palabra (ej: fillo, noite, auga...)",
+      mgTitle: "Santi: Camino a Compostela",
+      mgOverlayTitle: "¡Ayuda a Santi a llegar a Santiago!",
+      mgOverlayDesc: "Salta los tramos de <strong>agua</strong>, derrota a los <strong>polbos</strong> que saltan lanzando <strong>vieiras doradas</strong> y frena las ráfagas de <strong>nordés</strong> hasta llegar a la Catedral.",
+      mgShootIcon: "🐚",
+      mgShootLabel: "Lanzar Vieira",
+      mgEnemyName: "polbo",
+      mgWindName: "nordés",
+      mgGoalLabel: "Meta Santiago",
+      mgVictoryText: "¡Santi ha llegado a la Catedral de Santiago! Ganas +30 conchas 🐚.",
+      units: [
+        {
+          id: 1,
+          icon: "🐚",
+          title: "Sonidos y palabras hermanas",
+          desc: "Conservación de la 'F-' inicial, grupos como 'ch-' o '-ll-' y parentesco con el castellano.",
+          questions: [
+            {
+              type: "choice",
+              prompt: "El gallego conserva la 'F-' inicial donde el castellano puso una 'H'. ¿Cómo se dice «harina»?",
+              options: ["Fariña", "Ariña", "Hariña", "Xariña"],
+              answer: "Fariña",
+              explanation: "¡Exacto! Igual que «fillo» (hijo) o «fame» (hambre), se mantiene la 'F-' inicial."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa esta palabra en gallego?",
+              phrase: "Noite",
+              options: ["Noche", "Nube", "Nieve", "Nuez"],
+              answer: "Noche",
+              explanation: "¡Muy bien! «Noite» significa noche y «leite» significa leche."
+            },
+            {
+              type: "choice",
+              prompt: "¿Cómo se dice «ojo» en gallego?",
+              options: ["Ollo", "Ojo", "Uello", "Ollo-o"],
+              answer: "Ollo",
+              explanation: "¡Correcto! El grupo latino -CUL- da «-llo» en gallego: «ollo» (ojo), «folla» (hoja)."
+            },
+            {
+              type: "build",
+              prompt: "Traduce al gallego: «Tengo mucha hambre»",
+              words: ["Teño", "moita", "fame", "hambre", "mucha"],
+              answer: ["Teño", "moita", "fame"],
+              explanation: "«Teño» significa tengo, «moita» significa mucha y «fame» significa hambre."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «Chover» en este ejemplo?",
+              phrase: "Chove moito en Santiago",
+              options: ["Llover", "Soplar", "Helar", "Nevar"],
+              answer: "Llover",
+              explanation: "¡Genial! El grupo latino PL- suele dar «ch-» en gallego: «chover» (llover)."
+            }
+          ]
+        },
+        {
+          id: 2,
+          icon: "👋",
+          title: "Saludar y presentarse",
+          desc: "Aprende saludos, presentaciones y despedidas habituales.",
+          questions: [
+            {
+              type: "choice",
+              prompt: "¿Qué significa este saludo?",
+              phrase: "¿Como estás? / ¿Que tal andas?",
+              options: ["¿Cómo estás?", "¿Quién eres?", "¿Adónde vas?", "¿Cómo te llamas?"],
+              answer: "¿Cómo estás?",
+              explanation: "«¿Como estás?» y «¿Que tal andas?» son formas muy habituales de preguntar cómo está alguien."
+            },
+            {
+              type: "choice",
+              prompt: "¿Cómo dices «Me llamo Santi»?",
+              options: ["Chámome Santi", "Me chamo Santi", "Dígome Santi", "Sonome Santi"],
+              answer: "Chámome Santi",
+              explanation: "En gallego el pronombre átono suele ir detrás del verbo en frases afirmativas: «Chámome Santi»."
+            },
+            {
+              type: "build",
+              prompt: "Ordena la frase: «Muy bien, gracias»",
+              words: ["Moi", "ben,", "grazas", "muy", "gracias"],
+              answer: ["Moi", "ben,", "grazas"],
+              explanation: "«Moi» significa muy y «grazas» significa gracias."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa esta despedida?",
+              phrase: "Ata logo, Santi",
+              options: ["Hasta luego", "Buenos días", "Buen provecho", "Perdón"],
+              answer: "Hasta luego",
+              explanation: "«Ata logo» equivale a «hasta luego»."
+            },
+            {
+              type: "build",
+              prompt: "Forma la frase: «Buenos días, soy de Compostela»",
+              words: ["Bos", "días,", "son", "de", "Compostela", "eres"],
+              answer: ["Bos", "días,", "son", "de", "Compostela"],
+              explanation: "«Bos días» lleva el plural masculino «bos» y «son» significa soy."
+            }
+          ]
+        },
+        {
+          id: 3,
+          icon: "🧩",
+          title: "Artículos y contracciones",
+          desc: "Domina los artículos o, a, os, as y contracciones como do, da, no, na.",
+          questions: [
+            {
+              type: "choice",
+              prompt: "¿Cuáles son los artículos determinados en gallego?",
+              options: ["o, a, os, as", "el, la, los, las", "lo, la, los, las", "u, a, us, as"],
+              answer: "o, a, os, as",
+              explanation: "En gallego los artículos determinados son «o, a, os, as»."
+            },
+            {
+              type: "choice",
+              prompt: "¿Cómo se contrae «de + o» en gallego?",
+              options: ["do", "del", "deo", "du"],
+              answer: "do",
+              explanation: "«De + o» se contrae en «do» (y «de + a» en «da»)."
+            },
+            {
+              type: "choice",
+              prompt: "¿Cómo se contrae «en + a» en gallego?",
+              options: ["na", "en a", "ela", "n'a"],
+              answer: "na",
+              explanation: "«En + a» se contrae en «na», y «en + o» se contrae en «no»."
+            },
+            {
+              type: "build",
+              prompt: "Construye: «La catedral está en la plaza»",
+              words: ["A", "catedral", "está", "na", "praza", "en"],
+              answer: ["A", "catedral", "está", "na", "praza"],
+              explanation: "«Na» une «en + a» delante de «praza»."
+            },
+            {
+              type: "choice",
+              prompt: "¿Cómo se dice «nosotros» y «vosotros» en gallego?",
+              options: ["Nós e vós", "Nosaltres e vosaltres", "Nusatros e vusatros", "Nosotros e vosotros"],
+              answer: "Nós e vós",
+              explanation: "Los pronombres personales tónicos de primera y segunda persona del plural son «nós» y «vós»."
+            }
+          ]
+        },
+        {
+          id: 4,
+          icon: "🌊",
+          title: "Agua, mar y Camino",
+          desc: "Vocabulario esencial de la geografía gallega y del Camino de Santiago.",
+          questions: [
+            {
+              type: "choice",
+              prompt: "¿Qué significa esta palabra?",
+              phrase: "A auga do río",
+              options: ["Agua", "Arena", "Playa", "Niebla"],
+              answer: "Agua",
+              explanation: "«Auga» significa agua."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «praia» en esta frase?",
+              phrase: "Imos á praia",
+              options: ["Playa", "Pradera", "Montaña", "Puente"],
+              answer: "Playa",
+              explanation: "«Praia» significa playa."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «camiño»?",
+              phrase: "O Camiño de Santiago",
+              options: ["Camino", "Campo", "Cabaña", "Campana"],
+              answer: "Camino",
+              explanation: "«Camiño» significa camino."
+            },
+            {
+              type: "build",
+              prompt: "Traduce: «El mar está tranquilo hoy»",
+              words: ["O", "mar", "está", "tranquilo", "hoxe", "hoy"],
+              answer: ["O", "mar", "está", "tranquilo", "hoxe"],
+              explanation: "«Hoxe» significa hoy."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «mañá»?",
+              phrase: "Vémonos mañá",
+              options: ["Mañana", "Ayer", "Ahora", "Tarde"],
+              answer: "Mañana",
+              explanation: "«Mañá» significa mañana."
+            }
+          ]
+        },
+        {
+          id: 5,
+          icon: "🍽️",
+          title: "En la mesa y en la vida diaria",
+          desc: "Comida, familia y expresiones cotidianas.",
+          questions: [
+            {
+              type: "choice",
+              prompt: "¿Qué significa «polbo á feira»?",
+              phrase: "Un bo polbo á feira",
+              options: ["Pulpo a la gallega", "Pan con aceite", "Queso curado", "Tarta de manzana"],
+              answer: "Pulpo a la gallega",
+              explanation: "«Polbo» significa pulpo."
+            },
+            {
+              type: "choice",
+              prompt: "¿Cómo se dice «pan» y «vino» en gallego?",
+              options: ["Pan e viño", "Pan e vino", "Pa e vi", "Pan e vin"],
+              answer: "Pan e viño",
+              explanation: "«Viño» significa vino."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significan «o pai e a nai»?",
+              options: ["El padre y la madre", "El abuelo y la abuela", "El hermano y la hermana", "El tío y la tía"],
+              answer: "El padre y la madre",
+              explanation: "«Pai» es padre y «nai» es madre."
+            },
+            {
+              type: "build",
+              prompt: "Forma la frase: «Quiero mucho esta tierra»",
+              words: ["Quero", "moito", "esta", "terra", "mucho"],
+              answer: ["Quero", "moito", "esta", "terra"],
+              explanation: "«Quero» significa quiero y «terra» significa tierra."
+            },
+            {
+              type: "choice",
+              prompt: "¿Qué significa «¡Bo camiño!»?",
+              options: ["¡Buen camino!", "¡Qué frío!", "¡Hasta pronto!", "¡Feliz cumple!"],
+              answer: "¡Buen camino!",
+              explanation: "«Bo» es el masculino de «boa» (bueno/buena): «¡Bo camiño!»."
+            }
+          ]
+        }
+      ],
+      glossary: [
+        { target: "Aperta", es: "Abrazo", note: "Expresión afectuosa de saludo o despedida." },
+        { target: "Ata logo", es: "Hasta luego", note: "Despedida habitual." },
+        { target: "Auga", es: "Agua", note: "Femenino: «a auga»." },
+        { target: "Bo / Boa", es: "Bueno / Buena", note: "Ej: «Bo camiño», «Boa tarde»." },
+        { target: "Camiño", es: "Camino", note: "El Camiño de Santiago." },
+        { target: "Chamar", es: "Llamar", note: "«Chámome Santi» = Me llamo Santi." },
+        { target: "Chover", es: "Llover", note: "Conserva 'ch-' inicial." },
+        { target: "Do / Da", es: "Del / De la", note: "Contracción de «de + o» / «de + a»." },
+        { target: "Fame", es: "Hambre", note: "Conserva 'f-' inicial." },
+        { target: "Fariña", es: "Harina", note: "Conserva 'f-' inicial." },
+        { target: "Fillo / Filla", es: "Hijo / Hija", note: "Conserva 'f-' inicial y '-ll-'." },
+        { target: "Grazas", es: "Gracias", note: "Agradecimiento cotidiano." },
+        { target: "Hoxe", es: "Hoy", note: "Adverbio de tiempo." },
+        { target: "Leite", es: "Leche", note: "Ej: «Un vaso de leite»." },
+        { target: "Mañá", es: "Mañana", note: "El día siguiente a hoy." },
+        { target: "Moi", es: "Muy", note: "Ej: «Moi ben»." },
+        { target: "Moito / Moita", es: "Mucho / Mucha", note: "Ej: «Moita auga»." },
+        { target: "Morriña", es: "Nostalgia / Echar de menos", note: "Sentimiento muy conocido." },
+        { target: "Na / No", es: "En la / En el", note: "Contracción de «en + a» / «en + o»." },
+        { target: "Nai / Pai", es: "Madre / Padre", note: "Ej: «A miña nai», «O meu pai»." },
+        { target: "Noite", es: "Noche", note: "Ej: «Boa noite»." },
+        { target: "Nós / Vós", es: "Nosotros / Vosotros", note: "Pronombres personales tónicos." },
+        { target: "Ollo", es: "Ojo", note: "Ej: «Abrir o ollo»." },
+        { target: "Polbo", es: "Pulpo", note: "Plato tradicional gallego." },
+        { target: "Praia", es: "Playa", note: "Zona costera." },
+        { target: "Viño", es: "Vino", note: "Bebida tradicional." },
+        { target: "Vir", es: "Venir", note: "Verbo de movimiento." },
+        { target: "Xa", es: "Ya", note: "Ej: «Xa vou»." }
+      ]
+    }    ,
+
+    // ---------- EUSKERA ----------
+    eu: {
+      code: "eu",                      // Identificador interno del idioma
+      label: "Euskera",                // Nombre que aparece en los enunciados
+      brandName: "Mintzatzen",         // Título de la cabecera
+      brandIcon: "✦",                  // Icono de la cabecera y del menú
+      coinName: "Txanponak",           // Nombre de las monedas
+      coinIcon: "🪙",                  // Icono de las monedas
+      mascotName: "Mikel",             // Nombre de la mascota
+      okText: "✅ ¡Oso ondo! (¡Muy bien!)",  // Mensaje al acertar
+      introText: "¡Kaixo! Soy <strong>Mikel</strong> de Donostia. El euskera funciona con sufijos y orden diferente al castellano, pero paso a paso hablarás con soltura. <em>(¡Púlsame para jugar!)</em>",
+      progressText: (done, total) => `¡Zorionak! Llevas <strong>${done} de ${total} unidades</strong> completadas. <em>(Pulsa en Mikel para ir a Donostia)</em>`,
+      completeAllText: "¡Bikain! Has completado todas las unidades de euskera. <em>(Pulsa en Mikel cuando quieras jugar)</em>",
+      glossaryTitle: "Glosario Euskera — Castellano",
+      glossarySubtitle: "Busca palabras clave, sufijos y expresiones para conversar.",
+      glossaryPlaceholder: "Escribe una palabra (ej: kaixo, etxea, gaur...)",
+      mgTitle: "Mikel: Bidea Donostiara",
+      mgOverlayTitle: "¡Ayuda a Mikel a llegar a Donostia!",
+      mgOverlayDesc: "Salta los tramos de <strong>mar (itsasoa)</strong>, derrota a los <strong>cangrejos (karramarroak)</strong> lanzando <strong>pintxos</strong> y frena el <strong>ipar haizea</strong> (viento del norte) hasta llegar a la bahía.",
+      mgShootIcon: "🍢",
+      mgShootLabel: "Lanzar Pintxo",
+      mgEnemyName: "cangrejo",
+      mgWindName: "ipar haizea",
+      mgGoalLabel: "Meta Donostia",
+      mgVictoryText: "¡Mikel ha llegado a Donostia! Ganas +30 txanponak 🪙.",
+      // Lecciones de euskera
+      units: [
+    {
+      id: 1,
+      icon: "👋",
+      title: "Kaixo eta agurrak: Saludos y cortesía",
+      desc: "Aprende a saludar según la hora del día, agradecer, pedir disculpas y despedirte.",
+      questions: [
+        {
+          type: "choice",
+          prompt: "¿Cuál es el saludo más habitual y neutro en euskera a cualquier hora?",
+          options: ["Kaixo", "Agur", "Barkatu", "Mesedez"],
+          answer: "Kaixo",
+          explanation: "«Kaixo» significa «hola» y sirve en cualquier momento del día. «Agur» es «adiós»."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa este saludo?",
+          phrase: "Egun on!",
+          options: ["¡Buenos días!", "¡Buenas noches!", "¡Hasta mañana!", "¡Buen provecho!"],
+          answer: "¡Buenos días!",
+          explanation: "«Egun» es día y «on» es bueno: «Egun on» = buenos días. Por la tarde se dice «Arratsalde on» y por la noche «Gabon»."
+        },
+        {
+          type: "choice",
+          prompt: "¿Cómo se dice «Gracias» en euskera?",
+          options: ["Eskerrik asko", "Barkatu", "Kaixo", "Zergatik"],
+          answer: "Eskerrik asko",
+          explanation: "«Eskerrik asko» significa «gracias» (literalmente «muchas gracias»)."
+        },
+        {
+          type: "build",
+          prompt: "Construye la frase: «Perdón / Disculpa, por favor»",
+          words: ["Barkatu,", "mesedez", "eskerrik", "kaixo"],
+          answer: ["Barkatu,", "mesedez"],
+          explanation: "«Barkatu» significa perdón/disculpa y «mesedez» significa por favor."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Bihar arte»?",
+          phrase: "Bihar arte!",
+          options: ["¡Hasta mañana!", "¡Hasta ahora!", "¡Buenas noches!", "¡De nada!"],
+          answer: "¡Hasta mañana!",
+          explanation: "El sufijo «-arte» indica «hasta» y «bihar» significa «mañana». «Gero arte» significa «hasta luego/hasta ahora»."
+        }
+      ]
+    },
+    {
+      id: 2,
+      icon: "🧍",
+      title: "Nor naiz: Ser/estar y pronombres",
+      desc: "Pronombres personales (ni, zu, hura, gu, zuek, haiek) y el verbo izan (naiz, zara, da, gara).",
+      questions: [
+        {
+          type: "choice",
+          prompt: "¿Cómo se dice «Yo soy / Yo estoy» en euskera?",
+          options: ["Ni naiz", "Zu zara", "Hura da", "Gu gara"],
+          answer: "Ni naiz",
+          explanation: "El verbo «izan» (ser/estar) conjuga en 1.ª persona singular como «naiz». En euskera no hay género: «ni naiz» sirve tanto para chico como para chica."
+        },
+        {
+          type: "choice",
+          prompt: "Completa la frase: «Zu ___» (Tú eres / Tú estás)",
+          phrase: "Zu ___",
+          options: ["zara", "naiz", "da", "gara"],
+          answer: "zara",
+          explanation: "Con «zu» (tú/usted) usamos «zara». Con «hura» (él/ella/ello) usamos «da»."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Gu gara»?",
+          phrase: "Gu gara",
+          options: ["Nosotros/as somos o estamos", "Vosotros/as sois", "Ellos/as son", "Yo soy"],
+          answer: "Nosotros/as somos o estamos",
+          explanation: "«Gu» es nosotros/as y «gara» es somos/estamos."
+        },
+        {
+          type: "build",
+          prompt: "Construye la frase: «Yo soy Mikel»",
+          words: ["Ni", "Mikel", "naiz", "zara", "da"],
+          answer: ["Ni", "Mikel", "naiz"],
+          explanation: "En euskera el verbo suele ir al final de la oración: «Ni Mikel naiz»."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Nondik zara?»?",
+          phrase: "Nondik zara?",
+          options: ["¿De dónde eres?", "¿Cómo te llamas?", "¿Dónde estás?", "¿Qué hora es?"],
+          answer: "¿De dónde eres?",
+          explanation: "«Nondik» significa «¿de dónde?» y «zara» es «eres». Se responde con el sufijo «-koa» (ej: «Donostiakoa naiz» = soy de Donostia)."
+        }
+      ]
+    },
+    {
+      id: 3,
+      icon: "🧱",
+      title: "Esaldiaren ordena: Orden SOV y negación",
+      desc: "Cómo ordenar frases en euskera, hacer preguntas con 'al' y negar con 'ez'.",
+      questions: [
+        {
+          type: "choice",
+          prompt: "¿Cuál es el orden básico habitual de una frase neutra en euskera?",
+          options: ["Sujeto + Objeto + Verbo (SOV)", "Verbo + Sujeto + Objeto", "Objeto + Verbo + Sujeto", "Igual que el inglés siempre"],
+          answer: "Sujeto + Objeto + Verbo (SOV)",
+          explanation: "En euskera la estructura neutra coloca el verbo al final: Sujeto + Objeto + Verbo (ej: «Nik euskara ikasten dut» = Yo aprendo euskera)."
+        },
+        {
+          type: "choice",
+          prompt: "¿Cómo se dice «No soy / No estoy» en euskera?",
+          options: ["Ez naiz", "Naiz ez", "Ez zara", "Ez da"],
+          answer: "Ez naiz",
+          explanation: "Para negar se pone «ez» delante del verbo: «Ez naiz» (no soy/estoy)."
+        },
+        {
+          type: "build",
+          prompt: "Forma la frase: «No estoy cansado/a»",
+          words: ["Ez", "naiz", "nekatuta", "bai", "da"],
+          answer: ["Ez", "naiz", "nekatuta"],
+          explanation: "«Ez naiz» (no estoy) + «nekatuta» (cansado/a)."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué palabra ayuda a formar preguntas cerradas (de sí o no) junto al verbo?",
+          phrase: "Euskara ikasten duzu ___?",
+          options: ["al", "ez", "eta", "ere"],
+          answer: "al",
+          explanation: "La partícula «al» se coloca antes del verbo para preguntar: «Euskara ikasten al duzu?» = ¿Aprendes euskera?"
+        },
+        {
+          type: "choice",
+          prompt: "¿Cómo se dice «Sí» y «No» respectivamente?",
+          options: ["Bai eta ez", "Ez eta bai", "Kaixo eta agur", "On eta txar"],
+          answer: "Bai eta ez",
+          explanation: "«Bai» significa «sí» y «ez» significa «no». «Eta» significa «y»."
+        }
+      ]
+    },
+    {
+      id: 4,
+      icon: "🔢",
+      title: "Zenbakiak eta denbora: Números y tiempo",
+      desc: "Números del 1 al 10, días clave y expresiones de tiempo (gaur, bihar, atzo).",
+      questions: [
+        {
+          type: "choice",
+          prompt: "¿Qué números son «bat, bi, hiru»?",
+          phrase: "bat, bi, hiru",
+          options: ["1, 2, 3", "4, 5, 6", "7, 8, 9", "10, 20, 30"],
+          answer: "1, 2, 3",
+          explanation: "«Bat» = 1, «bi» = 2, «hiru» = 3, «lau» = 4, «bost» = 5."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significan «gaur, atzo, bihar»?",
+          phrase: "gaur / atzo / bihar",
+          options: ["Hoy / ayer / mañana", "Lunes / martes / miércoles", "Mañana / tarde / noche", "Pronto / tarde / nunca"],
+          answer: "Hoy / ayer / mañana",
+          explanation: "«Gaur» = hoy, «atzo» = ayer y «bihar» = mañana. Son palabras esenciales para situar una conversación en el tiempo."
+        },
+        {
+          type: "choice",
+          prompt: "¿Cómo se dice «lunes» en euskera?",
+          options: ["Astelehena", "Ostirala", "Igandea", "Larunbata"],
+          answer: "Astelehena",
+          explanation: "La semana («astea») empieza con «astelehena» (lunes) y termina con «igandea» (domingo)."
+        },
+        {
+          type: "build",
+          prompt: "Traduce: «Hoy es lunes»",
+          words: ["Gaur", "astelehena", "da", "bihar", "dira"],
+          answer: ["Gaur", "astelehena", "da"],
+          explanation: "«Gaur» (hoy) + «astelehena» (lunes) + «da» (es)."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Zenbat da?»?",
+          phrase: "Zenbat da?",
+          options: ["¿Cuánto es? / ¿Cuánto cuesta?", "¿Quién es?", "¿Cuándo es?", "¿Por qué?"],
+          answer: "¿Cuánto es? / ¿Cuánto cuesta?",
+          explanation: "«Zenbat» significa «cuánto». «Zenbat da?» es muy útil para preguntar precios o cantidades."
+        }
+      ]
+    },
+    {
+      id: 5,
+      icon: "🧭",
+      title: "Non, nora eta nondik: Lugar y movimiento",
+      desc: "Domina los sufijos más importantes del espacio: -n (en), -ra (a/hacia) y -tik (desde).",
+      questions: [
+        {
+          type: "choice",
+          prompt: "En euskera, para decir «en casa» usamos «etxean» (etxe + -a + -n). ¿Qué indica el sufijo «-n»?",
+          phrase: "Etxean nago / Etxean dago",
+          options: ["Ubicación estática ('en')", "Dirección ('hacia')", "Origen ('desde')", "Compañía ('con')"],
+          answer: "Ubicación estática ('en')",
+          explanation: "El sufijo «-n» indica dónde está algo o alguien: «etxean» (en casa), «Donostian» (en Donostia)."
+        },
+        {
+          type: "choice",
+          prompt: "Si quieres decir «voy a Donostia» (dirección), ¿qué sufijo se usa?",
+          phrase: "Donostia___ noa",
+          options: ["-ra", "-tik", "-n", "-rekin"],
+          answer: "-ra",
+          explanation: "El sufijo «-ra» indica destino o movimiento hacia un lugar: «Donostiara noa» (voy a Donostia), «etxera» (a casa)."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Nondik zatoz?»?",
+          phrase: "Nondik zatoz?",
+          options: ["¿De dónde vienes?", "¿A dónde vas?", "¿Dónde vives?", "¿Con quién vienes?"],
+          answer: "¿De dónde vienes?",
+          explanation: "El sufijo «-tik» indica procedencia («desde / de»). «Nondik» pregunta «¿de dónde?»."
+        },
+        {
+          type: "build",
+          prompt: "Construye la frase: «Voy a casa»",
+          words: ["Etxera", "noa", "etxean", "nago", "nondik"],
+          answer: ["Etxera", "noa"],
+          explanation: "«Etxera» (a casa, con -ra) + «noa» (voy). Recuerda: «etxean» es «en casa» y «etxera» es «a casa»."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Non bizi zara?»?",
+          phrase: "Non bizi zara?",
+          options: ["¿Dónde vives?", "¿Cuándo llegas?", "¿Cómo estás?", "¿Qué haces?"],
+          answer: "¿Dónde vives?",
+          explanation: "«Non» significa «¿dónde?», «bizi» es «vivir» y «zara» es «eres/estás»."
+        }
+      ]
+    },
+    {
+      id: 6,
+      icon: "🤲",
+      title: "Badut / Badu: Tener y posesión",
+      desc: "Aprende a decir lo que tienes (dut, du, dugu, dute) y a usar -ren / -rekin.",
+      questions: [
+        {
+          type: "choice",
+          prompt: "¿Cómo se dice «Yo tengo» en euskera?",
+          options: ["Nik dut", "Nik du", "Nik dugu", "Nik dute"],
+          answer: "Nik dut",
+          explanation: "Con el verbo transitivo (tener/hacer), el sujeto lleva ergativo «-k» («Nik»): «Nik dut» = yo tengo. «Hark du» = él/ella tiene."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Guk dugu»?",
+          phrase: "Guk dugu",
+          options: ["Nosotros/as tenemos", "Vosotros/as tenéis", "Ellos/as tienen", "Yo tengo"],
+          answer: "Nosotros/as tenemos",
+          explanation: "«Guk» es nosotros/as (con -k) y «dugu» es tenemos."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa el sufijo «-rekin» en «lagunarekin»?",
+          phrase: "Lagunarekin nator",
+          options: ["Con ('con el amigo/a')", "Sin ('sin el amigo/a')", "Para ('para el amigo/a')", "Desde ('desde el amigo/a')"],
+          answer: "Con ('con el amigo/a')",
+          explanation: "El sufijo «-rekin» expresa compañía o instrumento: «lagunarekin» = con el amigo/a, «Zurekin» = contigo."
+        },
+        {
+          type: "build",
+          prompt: "Traduce: «Tengo un poco de tiempo»",
+          words: ["Denbora", "pixka", "bat", "dut", "ez"],
+          answer: ["Denbora", "pixka", "bat", "dut"],
+          explanation: "«Denbora» (tiempo) + «pixka bat» (un poco) + «dut» (tengo)."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Ez dut ulertzen»?",
+          phrase: "Ez dut ulertzen",
+          options: ["No lo entiendo", "Sí lo entiendo", "No lo sé", "No tengo hambre"],
+          answer: "No lo entiendo",
+          explanation: "«Ulertzen» es entender y «ez dut» niega la acción: «Ez dut ulertzen» = No entiendo."
+        }
+      ]
+    },
+    {
+      id: 7,
+      icon: "☕",
+      title: "Tabernan eta egunerokoan: Gustos y pedir",
+      desc: "Pide en un bar o cafetería, expresa gustos (gustatzen zait) y vocabulario diario.",
+      questions: [
+        {
+          type: "choice",
+          prompt: "¿Cómo dices en euskera «Me gusta el café»?",
+          options: ["Kafea gustatzen zait", "Kafea nahi dut", "Kafea dut", "Kafea naiz"],
+          answer: "Kafea gustatzen zait",
+          explanation: "«Gustatzen zait» significa «me gusta» (para una cosa en singular). Si es plural, se usa «zaizkit»."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Kafe bat, mesedez»?",
+          phrase: "Kafe bat, mesedez",
+          options: ["Un café, por favor", "Dos cafés, gracias", "La cuenta, por favor", "¿Dónde está el baño?"],
+          answer: "Un café, por favor",
+          explanation: "«Kafe bat» = un café, «mesedez» = por favor. Muy práctica en cualquier barra o terraza."
+        },
+        {
+          type: "choice",
+          prompt: "¿Cómo se dice «agua» y «comida / cena» en euskera?",
+          options: ["Ura eta janaria", "Sua eta lurra", "Etxea eta kalea", "Liburua eta arkatza"],
+          answer: "Ura eta janaria",
+          explanation: "«Ura» significa «el agua» y «janaria» significa «la comida» (de «jan» = comer)."
+        },
+        {
+          type: "build",
+          prompt: "Construye: «Quiero hablar en euskera»",
+          words: ["Euskaraz", "hitz", "egin", "nahi", "dut"],
+          answer: ["Euskaraz", "hitz", "egin", "nahi", "dut"],
+          explanation: "«Euskaraz» (en euskera) + «hitz egin» (hablar) + «nahi dut» (quiero)."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Polikiago, mesedez»?",
+          phrase: "Polikiago, mesedez",
+          options: ["Más despacio, por favor", "Más rápido, por favor", "Más alto, por favor", "Más tarde, por favor"],
+          answer: "Más despacio, por favor",
+          explanation: "Pedir «Polikiago, mesedez» (más despacio, por favor) es clave cuando estás empezando a conversar en euskera."
+        }
+      ]
+    },
+    {
+      id: 8,
+      icon: "💬",
+      title: "Elkarrizketak: Conversación sencilla",
+      desc: "Une todo lo aprendido para mantener charlas básicas de presentación y planes.",
+      questions: [
+        {
+          type: "choice",
+          prompt: "En una conversación, alguien te dice «Zer moduz?». ¿Qué te está preguntando?",
+          phrase: "— Kaixo! Zer moduz?",
+          options: ["¿Qué tal? / ¿Cómo andas?", "¿Cómo te llamas?", "¿De dónde vienes?", "¿Qué hora es?"],
+          answer: "¿Qué tal? / ¿Cómo andas?",
+          explanation: "«Zer moduz?» es una de las preguntas más comunes para empezar una charla: significa «¿qué tal?»."
+        },
+        {
+          type: "choice",
+          prompt: "¿Cuál es una buena respuesta a «Zer moduz?» si estás bien?",
+          options: ["Ondo, eskerrik asko! Eta zu?", "Barkatu, ez dakit", "Bihar arte", "Etxera noa"],
+          answer: "Ondo, eskerrik asko! Eta zu?",
+          explanation: "«Ondo» significa «bien». Responder «Ondo, eskerrik asko! Eta zu?» mantiene viva la conversación."
+        },
+        {
+          type: "build",
+          prompt: "Forma una frase para decir: «Estoy aprendiendo euskera»",
+          words: ["Euskara", "ikasten", "ari", "naiz", "dut"],
+          answer: ["Euskara", "ikasten", "ari", "naiz"],
+          explanation: "La construcción «ikasten ari naiz» expresa una acción en desarrollo: «estoy aprendiendo»."
+        },
+        {
+          type: "choice",
+          prompt: "¿Qué significa «Pozten naiz zu ezagutzeaz»?",
+          phrase: "Pozten naiz zu ezagutzeaz",
+          options: ["Me alegro de conocerte / Encantado/a", "Lo siento mucho", "Tengo mucha prisa", "Hasta el próximo mes"],
+          answer: "Me alegro de conocerte / Encantado/a",
+          explanation: "«Pozten naiz» expresa alegría/gusto («me alegro») al conocer a alguien."
+        },
+        {
+          type: "choice",
+          prompt: "¿Cómo te despides deseando un buen día?",
+          options: ["Egun ona izan!", "Zer moduz?", "Ez dut ulertzen", "Non bizi zara?"],
+          answer: "Egun ona izan!",
+          explanation: "¡Zorionak! «Egun ona izan!» significa «¡Que tengas buen día!». Ya tienes las bases para iniciar conversaciones en euskera."
+        }
+      ]
+    }
+  ],
+      // Glosario de euskera
+      glossary: [
+    { target: "Agur", es: "Adiós", note: "Despedida habitual." },
+    { target: "Arratsalde on", es: "Buenas tardes", note: "Saludo de tarde." },
+    { target: "Astelehena", es: "Lunes", note: "Primer día de la semana («astea»)." },
+    { target: "Atzo", es: "Ayer", note: "Tiempo pasado cercano." },
+    { target: "Bai", es: "Sí", note: "Respuesta afirmativa." },
+    { target: "Barkatu", es: "Perdón / Disculpa", note: "Para pedir disculpas." },
+    { target: "Bihar", es: "Mañana", note: "Día siguiente a hoy." },
+    { target: "Egun on", es: "Buenos días", note: "Saludo matinal." },
+    { target: "Eskerrik asko", es: "Gracias", note: "Expresión de agradecimiento." },
+    { target: "Etxea / Etxean / Etxera", es: "La casa / En casa / A casa", note: "Observa los sufijos -n (en) y -ra (a/hacia)." },
+    { target: "Euskara / Euskaraz", es: "Euskera / En euskera", note: "El sufijo -z indica medio o idioma." },
+    { target: "Gabon", es: "Buenas noches", note: "Saludo o despedida nocturna." },
+    { target: "Gaur", es: "Hoy", note: "Tiempo presente." },
+    { target: "Gustatzen zait", es: "Me gusta", note: "Expresión para hablar de gustos." },
+    { target: "Hitz egin", es: "Hablar", note: "Verbo compuesto muy frecuente." },
+    { target: "Ikasi / Ikasten", es: "Aprender / Aprendiendo", note: "Base del verbo aprender." },
+    { target: "Izan (naiz, zara, da, gara)", es: "Ser / Estar", note: "Verbo intransitivo fundamental." },
+    { target: "Kaixo", es: "Hola", note: "Saludo general." },
+    { target: "Mesedez", es: "Por favor", note: "Fórmula de cortesía." },
+    { target: "Nahi dut", es: "Quiero", note: "Expresa deseo o voluntad." },
+    { target: "Ni / Zu / Hura / Gu", es: "Yo / Tú / Él-Ella / Nosotros-as", note: "Pronombres personales sin género." },
+    { target: "Non / Nora / Nondik", es: "¿Dónde? / ¿Adónde? / ¿De dónde?", note: "Tres preguntas espaciales clave." },
+    { target: "Ondo", es: "Bien", note: "Respuesta común a «Zer moduz?»." },
+    { target: "Polikiago", es: "Más despacio", note: "Muy útil al empezar a hablar." },
+    { target: "Ura", es: "El agua", note: "Sustantivo en forma definida." },
+    { target: "Zer moduz?", es: "¿Qué tal?", note: "Pregunta cotidiana para saludar." }
+  ]
+    }
+  };
+
+  /* =======================================================================
+     4. ESTADO SEPARADO POR IDIOMA Y CONTROL DE NAVEGACIÓN
+     ======================================================================= */
+  const STORAGE_KEY = "multi_lang_app_state_v1";
+
+  let currentLang = "an";
+
+  let multiState = {
+    an: { coins: 0, streak: 1, hearts: 5, completedUnits: [] },
+    gl: { coins: 0, streak: 1, hearts: 5, completedUnits: [] },
+    eu: { coins: 0, streak: 1, hearts: 5, completedUnits: [] }  // Progreso propio del euskera
+  };
+
+  let currentLesson = {
+    unit: null,
+    queue: [],
+    completedCount: 0,
+    mistakes: 0,
+    selectedOption: null,
+    builtWords: [],
+    isAnswered: false
+  };
+
+  function getLangConfig() {
+    return LANGUAGES_CONFIG[currentLang];
+  }
+
+  function getLangState() {
+    return multiState[currentLang];
+  }
+
+  function loadState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.an) multiState.an = { ...multiState.an, ...parsed.an };
+        if (parsed.gl) multiState.gl = { ...multiState.gl, ...parsed.gl };
+        if (parsed.eu) multiState.eu = { ...multiState.eu, ...parsed.eu };  // Recupera el progreso de euskera
+        if (multiState.eu.hearts <= 0) multiState.eu.hearts = 5;            // Repone las vidas agotadas
+        if (multiState.an.hearts <= 0) multiState.an.hearts = 5;
+        if (multiState.gl.hearts <= 0) multiState.gl.hearts = 5;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    // Importa el progreso de la antigua página de euskera si aquí aún no hay ninguno
+    const oldEu = localStorage.getItem("mintzatzen_euskera_state_v1");  // Lee el guardado antiguo
+    const hasEu = saved && saved.includes('"eu"');                      // ¿Ya hay euskera guardado?
+    if (oldEu && !hasEu) {
+      try {
+        multiState.eu = { ...multiState.eu, ...JSON.parse(oldEu) };     // Copia monedas, vidas y unidades
+      } catch (e) {
+        console.error(e);                                               // Ignora un guardado dañado
+      }
+    }
+    const savedSound = localStorage.getItem("multi_lang_sound");
+    if (savedSound !== null) soundEnabled = JSON.parse(savedSound);
+    updateSoundButtonUI();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(multiState));
+    updateTopBarUI();
+  }
+
+  function switchLanguage(langCode) {
+    if (!LANGUAGES_CONFIG[langCode]) return;
+    stopMinigameLoop();
+    currentLang = langCode;
+    document.body.setAttribute("data-lang", langCode);
+
+    document.getElementById("btn-lang-an").classList.toggle("active", langCode === "an");
+    document.getElementById("btn-lang-gl").classList.toggle("active", langCode === "gl");
+    document.getElementById("btn-lang-eu").classList.toggle("active", langCode === "eu");  // Marca el botón de euskera
+
+    playSoundEffect("tap");
+    updateTopBarUI();
+    applyLanguageLabels();
+    showView("view-home");
+    renderUnitsMap();
+    document.getElementById("glossary-search").value = "";
+    renderGlossary(getLangConfig().glossary);
+  }
+
+  function applyLanguageLabels() {
+    const cfg = getLangConfig();
+    document.getElementById("brand-icon").textContent = cfg.brandIcon;
+    document.getElementById("brand-name").textContent = cfg.brandName;
+    document.getElementById("coin-icon").textContent = cfg.coinIcon;
+    document.getElementById("coin-pill").title = `${cfg.coinName} ganados`;
+    document.getElementById("mascot-pill-label").textContent = `${cfg.mascotName} 🎮`;
+    document.getElementById("home-mascot-container").innerHTML = getMascotSVG(currentLang, "happy");
+    document.getElementById("nav-course-icon").textContent = cfg.brandIcon;
+
+    document.getElementById("glossary-title").textContent = cfg.glossaryTitle;
+    document.getElementById("glossary-subtitle").textContent = cfg.glossarySubtitle;
+    document.getElementById("glossary-search").placeholder = cfg.glossaryPlaceholder;
+
+    document.getElementById("mg-header-icon").textContent = cfg.brandIcon;
+    document.getElementById("mg-header-title").textContent = cfg.mgTitle;
+    document.getElementById("mg-shoot-icon").textContent = cfg.mgShootIcon;
+    document.getElementById("mg-shoot-label").textContent = cfg.mgShootLabel;
+  }
+
+  function updateTopBarUI() {
+    const st = getLangState();
+    document.getElementById("stat-streak").textContent = st.streak;
+    document.getElementById("stat-coins").textContent = st.coins;
+    document.getElementById("stat-hearts").textContent = st.hearts;
+  }
+
+  function showView(viewId) {
+    if (viewId !== "view-minigame") {
+      stopMinigameLoop();
+    }
+
+    document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+    document.getElementById(viewId).classList.add("active");
+
+    const bottomNav = document.getElementById("bottom-nav");
+    if (viewId === "view-lesson" || viewId === "view-summary" || viewId === "view-minigame") {
+      bottomNav.style.display = "none";
+    } else {
+      bottomNav.style.display = "flex";
+      document.querySelectorAll(".nav-tab").forEach(tab => tab.classList.remove("active"));
+      if (viewId === "view-home") document.getElementById("nav-home").classList.add("active");
+      if (viewId === "view-glossary") document.getElementById("nav-glossary").classList.add("active");
+    }
+
+    if (viewId === "view-home") renderUnitsMap();
+  }
+
+  /* =======================================================================
+     5. MAPA DE UNIDADES Y MOTOR DE LECCIONES
+     ======================================================================= */
+  function renderUnitsMap() {
+    const cfg = getLangConfig();
+    const st = getLangState();
+    const container = document.getElementById("units-list");
+    container.innerHTML = "";
+
+    const mascotText = document.getElementById("home-mascot-text");
+    if (st.completedUnits.length === 0) {
+      mascotText.innerHTML = cfg.introText;
+    } else if (st.completedUnits.length < cfg.units.length) {
+      mascotText.innerHTML = cfg.progressText(st.completedUnits.length, cfg.units.length);
+    } else {
+      mascotText.innerHTML = cfg.completeAllText;
+    }
+
+    cfg.units.forEach((unit, index) => {
+      const isCompleted = st.completedUnits.includes(unit.id);
+      const isUnlocked = index === 0 || st.completedUnits.includes(cfg.units[index - 1].id) || isCompleted;
+
+      const card = document.createElement("div");
+      card.className = `unit-card ${isCompleted ? "completed" : ""} ${!isUnlocked ? "locked" : ""}`;
+
+      let badgeText = "Empezar";
+      if (isCompleted) badgeText = "Repasar ✓";
+      else if (!isUnlocked) badgeText = "Bloqueada 🔒";
+
+      card.innerHTML = `
+        <div class="unit-icon">${unit.icon}</div>
+        <div class="unit-info">
+          <div class="unit-tag">Unidad ${unit.id}</div>
+          <div class="unit-title">${unit.title}</div>
+          <div class="unit-desc">${unit.desc}</div>
+        </div>
+        <div class="unit-action-badge">${badgeText}</div>
+      `;
+
+      if (isUnlocked) card.onclick = () => startUnit(unit.id);
+      container.appendChild(card);
+    });
+  }
+
+  function startUnit(unitId) {
+    const cfg = getLangConfig();
+    const st = getLangState();
+    const unit = cfg.units.find(u => u.id === unitId);
+    if (!unit) return;
+
+    playSoundEffect("tap");
+    if (st.hearts <= 0) {
+      st.hearts = 5;
+      saveState();
+    }
+
+    currentLesson = {
+      unit: unit,
+      queue: unit.questions.map(q => ({ ...q, isRetry: false })),
+      completedCount: 0,
+      mistakes: 0,
+      selectedOption: null,
+      builtWords: [],
+      isAnswered: false
+    };
+
+    showView("view-lesson");
+    renderCurrentQuestion();
+  }
+
+  function exitLesson() {
+    playSoundEffect("tap");
+    if (confirm("¿Seguro que quieres salir de la lección?")) {
+      showView("view-home");
+    }
+  }
+
+  function renderCurrentQuestion() {
+    const cfg = getLangConfig();
+    const q = currentLesson.queue[0];
+    currentLesson.selectedOption = null;
+    currentLesson.builtWords = [];
+    currentLesson.isAnswered = false;
+
+    const totalSteps = currentLesson.completedCount + currentLesson.queue.length;
+    const progressPercent = totalSteps > 0 ? (currentLesson.completedCount / totalSteps) * 100 : 0;
+    document.getElementById("lesson-progress-fill").style.width = `${progressPercent}%`;
+
+    document.getElementById("lesson-mascot-container").innerHTML = getMascotSVG(currentLang, "happy");
+
+    const typeLabelEl = document.getElementById("question-type-label");
+    if (q.isRetry) {
+      typeLabelEl.textContent = "🔄 Repaso — Vuelve a intentarlo";
+      typeLabelEl.classList.add("retry-badge");
+    } else {
+      typeLabelEl.textContent = q.type === "choice" ? "Elige la respuesta correcta" : `Construye la frase en ${cfg.label.toLowerCase()}`;
+      typeLabelEl.classList.remove("retry-badge");
+    }
+
+    document.getElementById("question-prompt").textContent = q.prompt;
+
+    const phraseBox = document.getElementById("target-phrase-box");
+    if (q.phrase) {
+      phraseBox.style.display = "flex";
+      document.getElementById("phrase-box-icon").textContent = cfg.brandIcon;
+      document.getElementById("target-phrase-text").textContent = q.phrase;
+    } else {
+      phraseBox.style.display = "none";
+    }
+
+    document.getElementById("feedback-panel").className = "feedback-panel";
+
+    const actionBtn = document.getElementById("btn-lesson-action");
+    actionBtn.textContent = "Comprobar respuesta";
+    actionBtn.className = "btn-primary-action";
+    actionBtn.disabled = true;
+
+    const area = document.getElementById("exercise-interactive-area");
+    area.innerHTML = "";
+
+    if (q.type === "choice") renderChoiceExercise(q, area);
+    else if (q.type === "build") renderBuildExercise(q, area);
+  }
+
+  function renderChoiceExercise(q, container) {
+    const list = document.createElement("div");
+    list.className = "options-list";
+    const letters = ["A", "B", "C", "D"];
+
+    q.options.forEach((optText, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.innerHTML = `<span class="option-key">${letters[idx]}</span><span>${optText}</span>`;
+      btn.onclick = () => {
+        if (currentLesson.isAnswered) return;
+        playSoundEffect("tap");
+        document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        currentLesson.selectedOption = optText;
+        document.getElementById("btn-lesson-action").disabled = false;
+      };
+      list.appendChild(btn);
+    });
+
+    container.appendChild(list);
+  }
+
+  function renderBuildExercise(q, container) {
+    const dropzone = document.createElement("div");
+    dropzone.id = "sentence-dropzone";
+    dropzone.className = "sentence-dropzone";
+
+    const bank = document.createElement("div");
+    bank.id = "word-bank";
+    bank.className = "word-bank";
+
+    const shuffledWords = [...q.words].sort(() => Math.random() - 0.5);
+
+    shuffledWords.forEach((word, index) => {
+      const chip = document.createElement("button");
+      chip.className = "word-chip";
+      chip.textContent = word;
+      chip.dataset.bankIndex = index;
+      chip.onclick = () => {
+        if (currentLesson.isAnswered) return;
+        playSoundEffect("tap");
+        chip.classList.add("used");
+        currentLesson.builtWords.push({ word, bankIndex: index });
+        refreshDropzoneUI();
+      };
+      bank.appendChild(chip);
+    });
+
+    container.appendChild(dropzone);
+    container.appendChild(bank);
+    refreshDropzoneUI();
+  }
+
+  function refreshDropzoneUI() {
+    const dropzone = document.getElementById("sentence-dropzone");
+    dropzone.innerHTML = "";
+
+    if (currentLesson.builtWords.length === 0) {
+      dropzone.innerHTML = '<span style="color:#8B96A3; font-size:0.9rem;">Pulsa las palabras de abajo para formar la frase...</span>';
+    } else {
+      currentLesson.builtWords.forEach((item, pos) => {
+        const chip = document.createElement("button");
+        chip.className = "word-chip";
+        chip.textContent = item.word;
+        chip.onclick = () => {
+          if (currentLesson.isAnswered) return;
+          playSoundEffect("tap");
+          const bankChip = document.querySelector(`.word-chip[data-bank-index="${item.bankIndex}"]`);
+          if (bankChip) bankChip.classList.remove("used");
+          currentLesson.builtWords.splice(pos, 1);
+          refreshDropzoneUI();
+        };
+        dropzone.appendChild(chip);
+      });
+    }
+
+    document.getElementById("btn-lesson-action").disabled = currentLesson.builtWords.length === 0;
+  }
+
+  function handleLessonAction() {
+    if (!currentLesson.isAnswered) checkCurrentAnswer();
+    else goToNextQuestion();
+  }
+
+  function checkCurrentAnswer() {
+    const st = getLangState();
+    const q = currentLesson.queue[0];
+    currentLesson.isAnswered = true;
+
+    let isCorrect = false;
+    if (q.type === "choice") {
+      isCorrect = currentLesson.selectedOption === q.answer;
+      document.querySelectorAll(".option-btn").forEach(btn => {
+        btn.disabled = true;
+        const text = btn.querySelector("span:last-child").textContent;
+        if (text === q.answer) btn.classList.add("correct");
+        else if (text === currentLesson.selectedOption && !isCorrect) btn.classList.add("wrong");
+      });
+    } else if (q.type === "build") {
+      isCorrect = currentLesson.builtWords.map(w => w.word).join(" ") === q.answer.join(" ");
+    }
+
+    const fbPanel = document.getElementById("feedback-panel");
+    const fbTitle = document.getElementById("feedback-title");
+    const fbExp = document.getElementById("feedback-explanation");
+    const actionBtn = document.getElementById("btn-lesson-action");
+    const mascotBox = document.getElementById("lesson-mascot-container");
+
+    fbPanel.classList.add("visible");
+
+    if (isCorrect) {
+      playSoundEffect("correct");
+      fbPanel.classList.add("success");
+      fbTitle.textContent = getLangConfig().okText || "✅ ¡Muy bien hecho!";  // Cada idioma puede tener su felicitación
+      fbExp.textContent = q.explanation;
+      actionBtn.classList.add("btn-success");
+      mascotBox.innerHTML = getMascotSVG(currentLang, "celebrate");
+
+      currentLesson.queue.shift();
+      currentLesson.completedCount++;
+    } else {
+      playSoundEffect("wrong");
+      currentLesson.mistakes++;
+      st.hearts = Math.max(0, st.hearts - 1);
+      saveState();
+
+      fbPanel.classList.add("error");
+      const rightAnswerText = Array.isArray(q.answer) ? q.answer.join(" ") : q.answer;
+      fbTitle.textContent = `❌ Respuesta correcta: «${rightAnswerText}»`;
+      fbExp.textContent = `${q.explanation} (Volverás a intentarla al final de la unidad.)`;
+      actionBtn.classList.add("btn-error");
+      mascotBox.innerHTML = getMascotSVG(currentLang, "sad");
+
+      const failedQuestion = currentLesson.queue.shift();
+      currentLesson.queue.push({ ...failedQuestion, isRetry: true });
+    }
+
+    actionBtn.textContent = "Continuar";
+  }
+
+  function goToNextQuestion() {
+    const st = getLangState();
+    if (st.hearts <= 0) {
+      alert("¡Te has quedado sin vidas en esta ronda! Recuperamos tus 5 corazones para que puedas intentarlo de nuevo.");
+      st.hearts = 5;
+      saveState();
+      showView("view-home");
+      return;
+    }
+
+    if (currentLesson.queue.length > 0) {
+      renderCurrentQuestion();
+    } else {
+      document.getElementById("lesson-progress-fill").style.width = "100%";
+      finishUnit();
+    }
+  }
+
+  function finishUnit() {
+    const cfg = getLangConfig();
+    const st = getLangState();
+    playSoundEffect("complete");
+
+    const totalOriginalQ = currentLesson.unit.questions.length;
+    const accuracy = Math.max(20, Math.round((totalOriginalQ / (totalOriginalQ + currentLesson.mistakes)) * 100));
+    const coinsEarned = 20 + totalOriginalQ * 3;
+
+    st.coins += coinsEarned;
+    if (!st.completedUnits.includes(currentLesson.unit.id)) {
+      st.completedUnits.push(currentLesson.unit.id);
+    }
+    saveState();
+
+    document.getElementById("summary-mascot-container").innerHTML = getMascotSVG(currentLang, "celebrate");
+    document.getElementById("summary-title").textContent = `¡Unidad ${currentLesson.unit.id} completada!`;
+    document.getElementById("reward-coins").textContent = `+${coinsEarned} ${cfg.coinIcon}`;
+    document.getElementById("reward-coin-label").textContent = cfg.coinName;
+    document.getElementById("reward-accuracy").textContent = `${accuracy}%`;
+
+    showView("view-summary");
+  }
+
+  /* =======================================================================
+     6. MINIJUEGO RUN & GUN COMPARTIDO (PILARÍN / SANTI)
+     ======================================================================= */
+  let mgAnimationId = null;
+  let mgState = null;
+
+  function openMinigame() {
+    const cfg = getLangConfig();
+    showView("view-minigame");
+    document.getElementById("minigame-overlay").style.display = "flex";
+    document.getElementById("mg-overlay-title").textContent = cfg.mgOverlayTitle;
+    document.getElementById("mg-overlay-desc").innerHTML = cfg.mgOverlayDesc;
+    document.getElementById("mg-start-btn").textContent = "¡Empezar carrera!";
+    drawMinigamePreview();
+  }
+
+  function closeMinigame() {
+    stopMinigameLoop();
+    showView("view-home");
+  }
+
+  function stopMinigameLoop() {
+    if (mgAnimationId) {
+      cancelAnimationFrame(mgAnimationId);
+      mgAnimationId = null;
+    }
+  }
+
+  function startMinigame() {
+    playSoundEffect("tap");
+    document.getElementById("minigame-overlay").style.display = "none";
+
+    mgState = {
+      running: true,
+      distance: 0,
+      goalDistance: 1000,
+      speed: 3.4,
+      groundY: 235,
+      score: 0,
+      player: {
+        x: 68,
+        y: 235,
+        vy: 0,
+        grounded: true,
+        shootCooldown: 0
+      },
+      projectiles: [],
+      waterGaps: [],
+      enemies: [],
+      winds: [],
+      particles: [],
+      nextSpawnDist: 160
+    };
+
+    stopMinigameLoop();
+    mgAnimationId = requestAnimationFrame(updateMinigame);
+  }
+
+  function playerJump() {
+    if (!mgState || !mgState.running) return;
+    if (mgState.player.grounded) {
+      mgState.player.vy = -10.8;
+      mgState.player.grounded = false;
+      playSoundEffect("jump");
+    }
+  }
+
+  function playerShoot() {
+    if (!mgState || !mgState.running) return;
+    if (mgState.player.shootCooldown > 0) return;
+
+    mgState.player.shootCooldown = 14;
+    mgState.projectiles.push({
+      x: mgState.player.x + 24,
+      y: mgState.player.y - 25,
+      vx: 7.8,
+      vy: -0.4,
+      r: 8
+    });
+    playSoundEffect("shoot");
+  }
+
+  window.addEventListener("keydown", (e) => {
+    const minigameActive = document.getElementById("view-minigame").classList.contains("active");
+    if (!minigameActive || !mgState || !mgState.running) return;
+
+    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+      e.preventDefault();
+      playerJump();
+    } else if (e.code === "KeyZ" || e.code === "Enter" || e.code === "KeyX") {
+      e.preventDefault();
+      playerShoot();
+    }
+  });
+
+  function spawnObstacle() {
+    const canvasW = 480;
+    const roll = Math.random();
+
+    if (roll < 0.45) {
+      const gapWidth = 74 + Math.random() * 22;
+      const gapX = canvasW + 20;
+      mgState.waterGaps.push({ x: gapX, width: gapWidth });
+      mgState.enemies.push({
+        x: gapX + gapWidth * 0.45,
+        baseY: mgState.groundY + 18,
+        y: mgState.groundY + 18,
+        phase: Math.random() * Math.PI,
+        hp: 2,
+        alive: true
+      });
+    } else if (roll < 0.80) {
+      mgState.winds.push({
+        x: canvasW + 20,
+        y: mgState.groundY - 26 - (Math.random() > 0.5 ? 24 : 0),
+        alive: true
+      });
+    } else {
+      mgState.enemies.push({
+        x: canvasW + 25,
+        baseY: mgState.groundY,
+        y: mgState.groundY,
+        phase: 0,
+        hp: 2,
+        alive: true
+      });
+    }
+  }
+
+  function updateMinigame() {
+    if (!mgState || !mgState.running) return;
+    const cfg = getLangConfig();
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    mgState.distance += mgState.speed * 0.28;
+
+    if (mgState.distance < mgState.goalDistance - 140 && mgState.distance >= mgState.nextSpawnDist) {
+      spawnObstacle();
+      mgState.nextSpawnDist = mgState.distance + 135 + Math.random() * 75;
+    }
+
+    const p = mgState.player;
+    if (p.shootCooldown > 0) p.shootCooldown--;
+    p.vy += 0.56;
+    p.y += p.vy;
+
+    const overWater = mgState.waterGaps.some(
+      gap => (p.x + 8) > gap.x && (p.x - 8) < (gap.x + gap.width)
+    );
+
+    if (!overWater && p.y >= mgState.groundY) {
+      p.y = mgState.groundY;
+      p.vy = 0;
+      p.grounded = true;
+    } else if (overWater && p.y >= mgState.groundY) {
+      p.grounded = false;
+      if (p.y > mgState.groundY + 34) {
+        endMinigame(false, `¡${cfg.mascotName} ha caído al agua! Salta antes de llegar al tramo.`);
+        return;
+      }
+    }
+
+    mgState.projectiles.forEach(pr => {
+      pr.x += pr.vx;
+      pr.y += pr.vy;
+    });
+    mgState.projectiles = mgState.projectiles.filter(pr => pr.x < canvas.width + 30);
+
+    mgState.waterGaps.forEach(g => g.x -= mgState.speed);
+    mgState.waterGaps = mgState.waterGaps.filter(g => g.x + g.width > -40);
+
+    mgState.enemies.forEach(en => {
+      if (!en.alive) return;
+      en.x -= mgState.speed;
+      en.phase += 0.075;
+      en.y = en.baseY - Math.abs(Math.sin(en.phase)) * 68;
+
+      mgState.projectiles.forEach(pr => {
+        if (Math.abs(pr.x - en.x) < 25 && Math.abs(pr.y - en.y) < 24) {
+          pr.x = 9999;
+          en.hp--;
+          playSoundEffect("hit");
+          spawnBurst(en.x, en.y, { an: "#78909C", gl: "#EC407A", eu: "#E53935" }[currentLang]);  // Color del impacto según el enemigo
+          if (en.hp <= 0) {
+            en.alive = false;
+            mgState.score += 10;
+          }
+        }
+      });
+
+      if (en.alive && Math.abs(p.x - en.x) < 20 && Math.abs((p.y - 22) - en.y) < 24) {
+        endMinigame(false, `¡Un ${cfg.mgEnemyName} te ha cortado el paso! Lánzale dos disparos para derrotarlo.`);
+      }
+    });
+    mgState.enemies = mgState.enemies.filter(en => en.alive && en.x > -50);
+
+    mgState.winds.forEach(w => {
+      if (!w.alive) return;
+      w.x -= (mgState.speed + 1.4);
+
+      mgState.projectiles.forEach(pr => {
+        if (Math.abs(pr.x - w.x) < 22 && Math.abs(pr.y - w.y) < 22) {
+          pr.x = 9999;
+          w.alive = false;
+          mgState.score += 5;
+          playSoundEffect("hit");
+          spawnBurst(w.x, w.y, "#E1F5FE");
+        }
+      });
+
+      if (w.alive && Math.abs(p.x - w.x) < 20 && Math.abs((p.y - 22) - w.y) < 22) {
+        endMinigame(false, `¡Una ráfaga de ${cfg.mgWindName} ha frenado a ${cfg.mascotName}! Sáltala o dispárale.`);
+      }
+    });
+    mgState.winds = mgState.winds.filter(w => w.alive && w.x > -40);
+
+    mgState.particles.forEach(pt => {
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.life--;
+    });
+    mgState.particles = mgState.particles.filter(pt => pt.life > 0);
+
+    if (mgState.distance >= mgState.goalDistance) {
+      endMinigame(true, cfg.mgVictoryText);
+      return;
+    }
+
+    drawMinigameScene(ctx, canvas);
+    if (mgState.running) {
+      mgAnimationId = requestAnimationFrame(updateMinigame);
+    }
+  }
+
+  function spawnBurst(x, y, color) {
+    for (let i = 0; i < 8; i++) {
+      mgState.particles.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 5,
+        vy: (Math.random() - 0.5) * 5,
+        color,
+        life: 18
+      });
+    }
+  }
+
+  function endMinigame(isVictory, message) {
+    const cfg = getLangConfig();
+    const st = getLangState();
+    if (!mgState) return;
+    mgState.running = false;
+    stopMinigameLoop();
+
+    const overlay = document.getElementById("minigame-overlay");
+    const titleEl = document.getElementById("mg-overlay-title");
+    const descEl = document.getElementById("mg-overlay-desc");
+    const btnEl = document.getElementById("mg-start-btn");
+
+    if (isVictory) {
+      playSoundEffect("complete");
+      st.coins += 30;
+      saveState();
+      titleEl.textContent = `🎉 ¡Llegaste con ${cfg.mascotName}!`;
+      descEl.textContent = message;
+      btnEl.textContent = "Jugar otra vez";
+    } else {
+      playSoundEffect("wrong");
+      titleEl.textContent = "💥 ¡Inténtalo de nuevo!";
+      descEl.textContent = message;
+      btnEl.textContent = "Reintentar carrera";
+    }
+
+    overlay.style.display = "flex";
+  }
+
+  function drawMinigamePreview() {
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#81D4FA";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawMonument(ctx, 325, 235);
+    ctx.fillStyle = "#CFD8DC";
+    ctx.fillRect(0, 235, canvas.width, 55);
+  }
+
+  function drawMinigameScene(ctx, canvas) {
+    const cfg = getLangConfig();
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 235);
+    skyGrad.addColorStop(0, "#29B6F6");
+    skyGrad.addColorStop(1, "#E1F5FE");
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    const cloudOffset = (mgState.distance * 0.4) % 520;
+    ctx.beginPath();
+    ctx.arc(460 - cloudOffset, 48, 18, 0, Math.PI * 2);
+    ctx.arc(480 - cloudOffset, 45, 22, 0, Math.PI * 2);
+    ctx.arc(502 - cloudOffset, 50, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    const remaining = mgState.goalDistance - mgState.distance;
+    if (remaining < 260) {
+      const monX = 150 + remaining * 1.35;
+      drawMonument(ctx, monX, mgState.groundY);
+    }
+
+    ctx.fillStyle = "#CFD8DC";
+    ctx.fillRect(0, mgState.groundY, canvas.width, canvas.height - mgState.groundY);
+    ctx.fillStyle = "#90A4AE";
+    ctx.fillRect(0, mgState.groundY, canvas.width, 5);
+
+    mgState.waterGaps.forEach(g => {
+      ctx.fillStyle = "#0288D1";
+      ctx.fillRect(g.x, mgState.groundY, g.width, canvas.height - mgState.groundY);
+      ctx.fillStyle = "#4FC3F7";
+      ctx.fillRect(g.x, mgState.groundY, g.width, 6);
+    });
+
+    // Enemigos: siluro (aragonés) o polbo (gallego)
+    mgState.enemies.forEach(en => {
+      ctx.save();
+      ctx.translate(en.x, en.y);
+      if (currentLang === "eu") {
+        ctx.fillStyle = "#D32F2F";                        // Rojo del cangrejo
+        ctx.beginPath();                                  // Empieza el caparazón
+        ctx.ellipse(0, 0, 14, 9, 0, 0, Math.PI * 2);      // Forma ovalada
+        ctx.fill();                                       // Lo rellena
+        ctx.strokeStyle = "#B71C1C";                      // Color de las pinzas
+        ctx.lineWidth = 2.5;                              // Grosor de las pinzas
+        ctx.beginPath();                                  // Empieza las pinzas
+        ctx.moveTo(-10, -6); ctx.lineTo(-16, -13);        // Pinza izquierda
+        ctx.moveTo(10, -6); ctx.lineTo(16, -13);          // Pinza derecha
+        ctx.stroke();                                     // Las dibuja
+      } else if (currentLang === "gl") {
+        ctx.fillStyle = "#AD1457";
+        ctx.beginPath();
+        ctx.arc(0, -4, 14, Math.PI, 0);
+        ctx.lineTo(14, 6);
+        ctx.lineTo(-14, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#880E4F";
+        ctx.lineWidth = 3;
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * 5, 6);
+          ctx.lineTo(i * 7, 15);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = "#455A64";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(15, 0);
+        ctx.lineTo(25, -8);
+        ctx.lineTo(25, 8);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = "#FFF59D";
+      ctx.beginPath();
+      ctx.arc(-5, -2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Viento: cierzo o nordés
+    mgState.winds.forEach(w => {
+      ctx.save();
+      ctx.translate(w.x, w.y);
+      ctx.strokeStyle = "#0277BD";
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(0, (i - 1) * 7, 13 - i * 2, 0.2, Math.PI * 1.4);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // Proyectiles: bolo o vieira
+    mgState.projectiles.forEach(pr => {
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      if (currentLang === "eu") {
+        ctx.strokeStyle = "#5D4037";                      // Color del palillo
+        ctx.lineWidth = 2.5;                              // Grosor del palillo
+        ctx.beginPath();                                  // Empieza el palillo
+        ctx.moveTo(-10, 0); ctx.lineTo(10, 0);            // Línea horizontal
+        ctx.stroke();                                     // Lo dibuja
+        ctx.fillStyle = "#FFB300";                        // Color del pintxo
+        ctx.beginPath();                                  // Empieza los bocados
+        ctx.arc(-3, 0, 4, 0, Math.PI * 2);                // Primer bocado
+        ctx.arc(4, 0, 4, 0, Math.PI * 2);                 // Segundo bocado
+        ctx.fill();                                       // Los rellena
+      } else if (currentLang === "gl") {
+        ctx.fillStyle = "#FFD54F";
+        ctx.strokeStyle = "#EF6C00";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.r + 1, Math.PI, 0);
+        ctx.lineTo(4, 7);
+        ctx.lineTo(-4, 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#F4A460";
+        ctx.strokeStyle = "#8D4E2A";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // Jugador: Pilarín o Santi
+    const p = mgState.player;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.fillStyle = { an: "#C62828", gl: "#1565C0", eu: "#1B5E20" }[currentLang];  // Color de la ropa
+    ctx.beginPath();
+    ctx.moveTo(-12, -2);
+    ctx.lineTo(-7, -22);
+    ctx.lineTo(7, -22);
+    ctx.lineTo(12, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#F8D2B0";
+    ctx.beginPath();
+    ctx.arc(0, -31, 9, 0, Math.PI * 2);
+    ctx.fill();
+    if (currentLang === "eu") {
+      ctx.fillStyle = "#212121";                          // Negro de la txapela
+      ctx.beginPath();                                    // Empieza la boina
+      ctx.ellipse(0, -39, 13, 4, 0, 0, Math.PI * 2);      // Forma aplanada
+      ctx.fill();                                         // La rellena
+    } else if (currentLang === "gl") {
+      ctx.fillStyle = "#5D4037";
+      ctx.fillRect(-12, -39, 24, 4);
+      ctx.fillStyle = "#FFD54F";
+      ctx.beginPath();
+      ctx.arc(0, -40, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = "#4E342E";
+      ctx.beginPath();
+      ctx.arc(-9, -33, 4, 0, Math.PI * 2);
+      ctx.arc(9, -33, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    mgState.particles.forEach(pt => {
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x, pt.y, 4, 4);
+    });
+
+    const metersLeft = Math.max(0, Math.ceil(mgState.goalDistance - mgState.distance));
+    ctx.fillStyle = "rgba(20, 32, 48, 0.74)";
+    ctx.fillRect(10, 10, 225, 28);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText(`${cfg.brandIcon} ${cfg.mgGoalLabel}: ${metersLeft} m  |  ${cfg.coinIcon} ${mgState.score} pts`, 18, 28);
+  }
+
+  function drawDonostiaBay(ctx, x, groundY) {
+    // Dibuja el monte Urgull, el faro y el paseo marítimo
+    ctx.save();
+    ctx.translate(x, groundY);
+    // Monte Urgull / silueta costera y barandilla de La Concha
+    ctx.fillStyle = "#2E7D32";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(55, -110, 120, 0);
+    ctx.fill();
+    // Faro / mirador blanco
+    ctx.fillStyle = "#ECEFF1";
+    ctx.fillRect(48, -96, 14, 24);
+    ctx.fillStyle = "#C62828";
+    ctx.beginPath();
+    ctx.moveTo(46, -96);
+    ctx.lineTo(55, -108);
+    ctx.lineTo(64, -96);
+    ctx.fill();
+    // Paseo marítimo
+    ctx.fillStyle = "#CFD8DC";
+    ctx.fillRect(80, -32, 75, 32);
+    ctx.restore();
+  }
+
+  function drawMonument(ctx, x, groundY) {
+    // En euskera la meta es la bahía de Donostia, no una catedral
+    if (currentLang === "eu") {
+      drawDonostiaBay(ctx, x, groundY);  // Dibuja la bahía
+      return;                            // Y no dibuja nada más
+    }
+    ctx.save();
+    ctx.translate(x, groundY);
+    ctx.fillStyle = "#ECEFF1";
+    ctx.fillRect(0, -78, 160, 78);
+    ctx.fillStyle = "#B0BEC5";
+    ctx.fillRect(4, -132, 22, 132);
+    ctx.fillRect(134, -132, 22, 132);
+    ctx.fillStyle = currentLang === "gl" ? "#1565C0" : "#C62828";
+    ctx.beginPath();
+    ctx.moveTo(4, -132);
+    ctx.lineTo(15, -154);
+    ctx.lineTo(26, -132);
+    ctx.moveTo(134, -132);
+    ctx.lineTo(145, -154);
+    ctx.lineTo(156, -132);
+    ctx.fill();
+    ctx.fillStyle = "#CFD8DC";
+    ctx.fillRect(36, -98, 88, 98);
+    ctx.fillStyle = currentLang === "gl" ? "#1976D2" : "#D32F2F";
+    ctx.fillRect(72, -116, 16, 18);
+    ctx.restore();
+  }
+
+  /* =======================================================================
+     7. GLOSARIO E INICIALIZACIÓN
+     ======================================================================= */
+  function renderGlossary(items) {
+    const listEl = document.getElementById("glossary-list");
+    listEl.innerHTML = "";
+    items.forEach(entry => {
+      const div = document.createElement("div");
+      div.className = "glossary-item";
+      div.innerHTML = `
+        <div class="glossary-header">
+          <span class="glossary-target">${entry.target}</span>
+          <span class="glossary-es">${entry.es}</span>
+        </div>
+        <div class="glossary-note">${entry.note}</div>
+      `;
+      listEl.appendChild(div);
+    });
+  }
+
+  function filterGlossary() {
+    const cfg = getLangConfig();
+    const query = document.getElementById("glossary-search").value.toLowerCase().trim();
+    const filtered = cfg.glossary.filter(item =>
+      item.target.toLowerCase().includes(query) ||
+      item.es.toLowerCase().includes(query) ||
+      item.note.toLowerCase().includes(query)
+    );
+    renderGlossary(filtered);
+  }
+
+  function resetCourseProgress() {
+    const cfg = getLangConfig();
+    playSoundEffect("tap");
+    if (confirm(`¿Quieres borrar tu progreso de ${cfg.label} para empezar desde cero?`)) {
+      multiState[currentLang] = { coins: 0, streak: 1, hearts: 5, completedUnits: [] };
+      saveState();
+      renderUnitsMap();
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    loadState();
+    applyLanguageLabels();
+    updateTopBarUI();
+    renderUnitsMap();
+    renderGlossary(getLangConfig().glossary);
+  });
+</script>
+
+</body>
+</html>
